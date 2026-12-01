@@ -42,6 +42,12 @@ type Issue = {
   pageUrl: string;
   status: typeof statuses[number];
   createdAt: number;
+  annotationElement?: string | null;
+  annotationModule?: string | null;
+  annotationAuctionId?: string | null;
+  annotationViewportWidth?: number | null;
+  annotationViewportHeight?: number | null;
+  annotationSelector?: string | null;
 };
 
 type IssueForm = Pick<Issue, "userRole" | "workflowArea" | "issueType" | "priority" | "description" | "expectedBehavior" | "actualBehavior" | "pageUrl"> & {
@@ -315,6 +321,7 @@ export default function TestingCenterClient() {
             <article key={issue.id} className="rounded-2xl border border-[#dce5df] p-4 sm:p-5">
               <div className="flex flex-wrap items-start justify-between gap-3"><div><div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold text-[#173d31]">{issue.title}</h3><span className="rounded-full bg-[#edf5f0] px-2.5 py-1 text-xs font-semibold text-[#315a49]">{issue.priority}</span><span className="rounded-full bg-[#f4f4f4] px-2.5 py-1 text-xs">{issue.issueType}</span></div><p className="mt-2 text-sm text-[#66786f]">{issue.userRole} · {issue.workflowArea} · {new Date(issue.createdAt).toLocaleString()}</p></div><select aria-label={`Status for ${issue.title}`} value={issue.status} onChange={(e) => void updateStatus(issue.id, e.target.value as Issue["status"])} className="min-h-10 rounded-xl border border-[#cfdad3] bg-white px-3 text-sm font-semibold">{statuses.map((status) => <option key={status}>{status}</option>)}</select></div>
               <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-[#30483e]">{issue.description}</p>
+              {issue.annotationElement && <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950"><p className="font-semibold">Annotated element: {issue.annotationElement}</p><p className="mt-1 text-xs text-amber-800">{issue.annotationModule}{issue.annotationAuctionId ? ` · Auction ${issue.annotationAuctionId}` : ""}{issue.annotationViewportWidth && issue.annotationViewportHeight ? ` · ${issue.annotationViewportWidth} × ${issue.annotationViewportHeight}` : ""}</p>{issue.annotationSelector && <code className="mt-2 block overflow-x-auto whitespace-nowrap rounded bg-white/70 px-2 py-1 text-[11px]">{issue.annotationSelector}</code>}</div>}
               <a href={issue.pageUrl} className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#175b47] hover:underline">Recorded page <ExternalLink className="h-3.5 w-3.5" /></a>
             </article>
           ))}
