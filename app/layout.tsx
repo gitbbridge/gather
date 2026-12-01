@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SandboxIndicator } from "@/components/sandbox-indicator";
+import { SandboxAnnotationTool } from "@/components/sandbox-annotation-tool";
 import {
   isSandboxEnvironment,
   sandboxSafetyErrors,
@@ -65,6 +66,7 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         {sandbox && <SandboxIndicator />}
+        {sandbox && <SandboxAnnotationTool />}
         {children}
       </body>
     </html>

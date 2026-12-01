@@ -11,6 +11,7 @@ The Gather sandbox uses the same source repository as production but separate ho
 - `/testing` and `/api/testing/issues` require a normal signed-in Supabase user listed in `SANDBOX_TESTER_EMAILS`.
 - `/testing` returns 404 in production and the TEST MODE banner is not rendered there.
 - Issue records are stored only through the sandbox D1 binding. Repeated identical submissions return the existing record.
+- Platform administrators can use the sandbox-only visual annotation mode on any page. Annotation tickets retain the selected element, inferred module, auction context, viewport, and browser metadata in `sandbox_issue_annotations`.
 
 ## External resources the owner must create
 
@@ -18,6 +19,7 @@ These are independent resources and cannot be safely inferred or created with pr
 
 1. **Supabase:** create a new project named `Gather Sandbox`. Record its project ref, URL, publishable key, and secret key. Configure `https://sandbox.gatherforgood.bid/auth/callback` and `https://sandbox.gatherforgood.bid/auth/update-password` as allowed redirects. Configure its own SMTP credentials and branded templates. Do not import production users.
 2. **Cloudflare D1:** create a database named `gather-sandbox`. Bind that database as `DB` only on the staging hosting destination. Apply the existing migrations, including the `sandbox_issues` migration. Do not bind the production D1 database.
+   Apply `migrations/sandbox/2026-12-01-visual-annotations.sql` only to this isolated sandbox database.
 3. **Stripe:** use test-mode publishable and secret keys. Create a test webhook for `https://sandbox.gatherforgood.bid/api/stripe/webhook` and store its signing secret. Never use a key beginning `sk_live_` or `pk_live_`.
 4. **Email:** create a staging-only Resend API key. Use an owner-controlled recipient as `TEST_EMAIL_RECIPIENT`. Configure staging Supabase Auth SMTP separately and ensure all six test identities resolve to inboxes controlled by the owner.
 5. **Hosting:** create or select a separate staging Sites/Cloudflare hosting project from this repository. Configure the variables from `.env.staging.example`, bind the staging D1 database, and attach `sandbox.gatherforgood.bid`. Do not change the existing production Sites project.

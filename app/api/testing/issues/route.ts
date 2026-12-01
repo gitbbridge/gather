@@ -1,6 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import { database } from "@/lib/nonprofits";
 import { sandboxAccess, sandboxAccessError } from "@/lib/sandbox-access";
+import { isPlatformAdmin } from "@/lib/platform-admin";
+import { sandboxAnnotationSchema } from "@/lib/sandbox-annotations";
 import { z } from "zod";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +27,7 @@ const issueInput = z.object({
   expectedBehavior: z.string().trim().max(3000).default(""),
   actualBehavior: z.string().trim().max(3000).default(""),
   pageUrl: z.string().trim().url().max(1000),
+  annotation: sandboxAnnotationSchema.optional(),
 });
 
 const issueUpdate = z.object({
@@ -67,8 +70,15 @@ export async function GET(request: Request) {
   if (role && roles.includes(role as typeof roles[number])) {
     filters.push("user_role = ?"); values.push(role);
   }
-  const query = `SELECT id,title,user_role AS userRole,workflow_area AS workflowArea,issue_type AS issueType,priority,description,expected_behavior AS expectedBehavior,actual_behavior AS actualBehavior,page_url AS pageUrl,status,created_at AS createdAt,updated_at AS updatedAt FROM sandbox_issues${filters.length ? ` WHERE ${filters.join(" AND ")}` : ""} ORDER BY created_at DESC LIMIT 250`;
-  const result = await database().prepare(query).bind(...values).all();
+  const query = `SELECT sandbox_issues.id,title,user_role AS userRole,workflow_area AS workflowArea,issue_type AS issueType,priority,description,expected_behavior AS expectedBehavior,actual_behavior AS actualBehavior,page_url AS pageUrl,status,sandbox_issues.created_at AS createdAt,sandbox_issues.updated_at AS updatedAt,selected_element_label AS annotationElement,module AS annotationModule,auction_id AS annotationAuctionId,viewport_width AS annotationViewportWidth,viewport_height AS annotationViewportHeight,selected_element_selector AS annotationSelector FROM sandbox_issues LEFT JOIN sandbox_issue_annotations ON sandbox_issue_annotations.issue_id = sandbox_issues.id${filters.length ? ` WHERE ${filters.map((filter) => `sandbox_issues.${filter}`).join(" AND ")}` : ""} ORDER BY sandbox_issues.created_at DESC LIMIT 250`;
+  let result;
+  try {
+    result = await database().prepare(query).bind(...values).all();
+  } catch (error) {
+    if (!(error instanceof Error) || !error.message.includes("sandbox_issue_annotations")) throw error;
+    const fallback = `SELECT id,title,user_role AS userRole,workflow_area AS workflowArea,issue_type AS issueType,priority,description,expected_behavior AS expectedBehavior,actual_behavior AS actualBehavior,page_url AS pageUrl,status,created_at AS createdAt,updated_at AS updatedAt FROM sandbox_issues${filters.length ? ` WHERE ${filters.join(" AND ")}` : ""} ORDER BY created_at DESC LIMIT 250`;
+    result = await database().prepare(fallback).bind(...values).all();
+  }
   return json({ issues: result.results });
 }
 
@@ -80,6 +90,8 @@ export async function POST(request: Request) {
     const parsed = issueInput.safeParse(await parsedBody(request));
     if (!parsed.success) return json({ error: "Please complete the required issue fields." }, 400);
     const value = parsed.data;
+    if (value.annotation && !isPlatformAdmin(access.user))
+      return json({ error: "Platform administrator access is required to submit visual annotations." }, 403);
     const fingerprint = createHash("sha256").update(JSON.stringify({
       createdBy: access.user.userId,
       title: value.title.toLowerCase(),
@@ -88,16 +100,36 @@ export async function POST(request: Request) {
       type: value.issueType,
       description: value.description.toLowerCase(),
       pageUrl: value.pageUrl,
+      selectedElement: value.annotation?.selectedElementSelector || "",
     })).digest("hex");
     const existing = await database().prepare("SELECT id FROM sandbox_issues WHERE fingerprint = ?").bind(fingerprint).first<{ id: string }>();
     if (existing) return json({ id: existing.id, duplicate: true });
     const id = randomUUID();
     const now = Date.now();
-    await database().prepare(`INSERT INTO sandbox_issues (id,fingerprint,created_by,title,user_role,workflow_area,issue_type,priority,description,expected_behavior,actual_behavior,page_url,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(
+    const issueStatement = database().prepare(`INSERT INTO sandbox_issues (id,fingerprint,created_by,title,user_role,workflow_area,issue_type,priority,description,expected_behavior,actual_behavior,page_url,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(
       id, fingerprint, access.user.userId, value.title, value.userRole,
       value.workflowArea, value.issueType, value.priority, value.description,
       value.expectedBehavior, value.actualBehavior, value.pageUrl, "Open", now, now,
-    ).run();
+    );
+    if (value.annotation) {
+      const annotation = value.annotation;
+      const annotationStatement = database().prepare(`INSERT INTO sandbox_issue_annotations (issue_id,selected_element_label,selected_element_tag,selected_element_selector,selected_element_text,module,auction_id,viewport_width,viewport_height,element_bounds,user_agent,browser_language,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(
+        id,
+        annotation.selectedElementLabel,
+        annotation.selectedElementTag,
+        annotation.selectedElementSelector,
+        annotation.selectedElementText,
+        annotation.module,
+        annotation.auctionId,
+        annotation.viewportWidth,
+        annotation.viewportHeight,
+        JSON.stringify(annotation.elementBounds),
+        annotation.userAgent,
+        annotation.language,
+        now,
+      );
+      await database().batch([issueStatement, annotationStatement]);
+    } else await issueStatement.run();
     return json({ id, duplicate: false }, 201);
   } catch (error) {
     console.error("Unable to save sandbox issue:", error);
