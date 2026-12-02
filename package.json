@@ -19,7 +19,8 @@
     "test:integration:staging": "node --env-file=.env.staging.local tests/nonprofits.integration.mjs && node --env-file=.env.staging.local tests/homepage.integration.mjs && node --env-file=.env.staging.local tests/closeout.integration.mjs",
     "test:e2e:install": "playwright install chromium",
     "test:e2e:staging": "node --env-file=.env.staging.local ./node_modules/@playwright/test/cli.js test",
-    "email:sync:supabase": "node --env-file=.env --env-file=.env.local --experimental-strip-types scripts/sync-supabase-email-templates.mjs"
+    "email:sync:supabase": "node --env-file=.env --env-file=.env.local --experimental-strip-types scripts/sync-supabase-email-templates.mjs",
+    "capacity:import": "node --env-file=.env --env-file=.env.local scripts/import-capacity-public-data.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-sesv2": "^3.1171.0",

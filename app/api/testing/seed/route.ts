@@ -142,6 +142,7 @@ async function seedSupabase(input: {
     }
   }
   const client = createSupabaseAdminClient();
+  const supporterIds: string[] = [];
   for (let index = 0; index < supporters.length; index++) {
     const person = supporters[index];
     try {
@@ -154,6 +155,7 @@ async function seedSupabase(input: {
         mailingAddress: { address: `${100 + index} Test Avenue`, city: "Denver", state: "CO", zip: "80202" },
         source: index < 2 ? "historical_import" : "auction_registration",
       });
+      supporterIds.push(supporter.id);
       const primaryAuction = input.auctions[index % input.auctions.length];
       await recordSupporterActivity({
         organizationId: input.organizationId,
@@ -198,6 +200,30 @@ async function seedSupabase(input: {
     } catch (error) {
       errors.push(error instanceof Error ? error.message : "Supporter sync failed.");
     }
+  }
+  try {
+    const { error: zipError } = await client.from("capacity_zip_statistics").upsert({
+      zip_code: "80202",
+      tax_year: 2023,
+      returns_count: 8460,
+      average_agi_dollars: 168000,
+      high_income_return_share: 0.214,
+      national_income_percentile: 91,
+      source_version: "IRS SOI 2023 sandbox fixture",
+      source_url: "https://www.irs.gov/statistics/soi-tax-stats-individual-income-tax-statistics-zip-code-data-soi",
+    }, { onConflict: "zip_code,tax_year" });
+    if (zipError) throw zipError;
+    const { error: leaderError } = await client.from("capacity_nonprofit_leaders").upsert([
+      { filing_id: "sandbox-990-2025-001", ein: "00-0000001", organization_name: "Sandbox Community Foundation", person_name: "Avery Reed", normalized_person_name: "avery reed", title: "Trustee", city: "Denver", state: "CO", tax_year: 2025, source_url: "https://www.irs.gov/charities-non-profits/tax-exempt-organization-search-bulk-data-downloads" },
+      { filing_id: "sandbox-990-2025-002", ein: "00-0000002", organization_name: "Sandbox Arts Council", person_name: "Cameron Brooks", normalized_person_name: "cameron brooks", title: "Board Chair", city: "Denver", state: "CO", tax_year: 2025, source_url: "https://www.irs.gov/charities-non-profits/tax-exempt-organization-search-bulk-data-downloads" },
+    ], { onConflict: "filing_id,normalized_person_name,title" });
+    if (leaderError) throw leaderError;
+    if (supporterIds.length) {
+      const { error: settingsError } = await client.from("capacity_insight_settings").upsert({ organization_id: input.organizationId, free_enrichment_enabled: true, paid_enrichment_enabled: false, monthly_budget_cents: 0, max_paid_profiles_per_job: 0, updated_by: input.ownerId }, { onConflict: "organization_id" });
+      if (settingsError) throw settingsError;
+    }
+  } catch (error) {
+    errors.push(error instanceof Error ? `Capacity Insights seed: ${error.message}` : "Capacity Insights seed failed.");
   }
   return errors;
 }
