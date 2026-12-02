@@ -3,6 +3,8 @@ import { database } from "@/lib/nonprofits";
 import { sandboxAccess, sandboxAccessError } from "@/lib/sandbox-access";
 import { isPlatformAdmin } from "@/lib/platform-admin";
 import { sandboxAnnotationSchema } from "@/lib/sandbox-annotations";
+import { ensureJourneyTables } from "@/lib/sandbox-journey-storage";
+import { journeyRoles, stepForRole } from "@/lib/sandbox-user-journeys";
 import { z } from "zod";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +30,11 @@ const issueInput = z.object({
   actualBehavior: z.string().trim().max(3000).default(""),
   pageUrl: z.string().trim().url().max(1000),
   annotation: sandboxAnnotationSchema.optional(),
+  journeyContext: z.object({
+    runId: z.string().uuid(),
+    stepId: z.string().trim().min(1).max(100),
+    role: z.enum(journeyRoles),
+  }).optional(),
 });
 
 const issueUpdate = z.object({
@@ -70,7 +77,8 @@ export async function GET(request: Request) {
   if (role && roles.includes(role as typeof roles[number])) {
     filters.push("user_role = ?"); values.push(role);
   }
-  const query = `SELECT sandbox_issues.id,title,user_role AS userRole,workflow_area AS workflowArea,issue_type AS issueType,priority,description,expected_behavior AS expectedBehavior,actual_behavior AS actualBehavior,page_url AS pageUrl,status,sandbox_issues.created_at AS createdAt,sandbox_issues.updated_at AS updatedAt,selected_element_label AS annotationElement,module AS annotationModule,auction_id AS annotationAuctionId,viewport_width AS annotationViewportWidth,viewport_height AS annotationViewportHeight,selected_element_selector AS annotationSelector FROM sandbox_issues LEFT JOIN sandbox_issue_annotations ON sandbox_issue_annotations.issue_id = sandbox_issues.id${filters.length ? ` WHERE ${filters.map((filter) => `sandbox_issues.${filter}`).join(" AND ")}` : ""} ORDER BY sandbox_issues.created_at DESC LIMIT 250`;
+  await ensureJourneyTables();
+  const query = `SELECT sandbox_issues.id,title,user_role AS userRole,workflow_area AS workflowArea,issue_type AS issueType,priority,description,expected_behavior AS expectedBehavior,actual_behavior AS actualBehavior,page_url AS pageUrl,status,sandbox_issues.created_at AS createdAt,sandbox_issues.updated_at AS updatedAt,selected_element_label AS annotationElement,module AS annotationModule,auction_id AS annotationAuctionId,viewport_width AS annotationViewportWidth,viewport_height AS annotationViewportHeight,selected_element_selector AS annotationSelector,sandbox_journey_issue_links.run_id AS journeyRunId,sandbox_journey_issue_links.step_id AS journeyStepId FROM sandbox_issues LEFT JOIN sandbox_issue_annotations ON sandbox_issue_annotations.issue_id = sandbox_issues.id LEFT JOIN sandbox_journey_issue_links ON sandbox_journey_issue_links.issue_id=sandbox_issues.id${filters.length ? ` WHERE ${filters.map((filter) => `sandbox_issues.${filter}`).join(" AND ")}` : ""} ORDER BY sandbox_issues.created_at DESC LIMIT 250`;
   let result;
   try {
     result = await database().prepare(query).bind(...values).all();
@@ -102,8 +110,17 @@ export async function POST(request: Request) {
       pageUrl: value.pageUrl,
       selectedElement: value.annotation?.selectedElementSelector || "",
     })).digest("hex");
+    await ensureJourneyTables();
+    if (value.journeyContext) {
+      const journeyRun = await database().prepare("SELECT id,role FROM sandbox_journey_runs WHERE id=?").bind(value.journeyContext.runId).first<{ id: string; role: string }>();
+      if (!journeyRun || journeyRun.role !== value.journeyContext.role || !stepForRole(value.journeyContext.role, value.journeyContext.stepId))
+        return json({ error: "The linked user journey step is not valid." }, 400);
+    }
     const existing = await database().prepare("SELECT id FROM sandbox_issues WHERE fingerprint = ?").bind(fingerprint).first<{ id: string }>();
-    if (existing) return json({ id: existing.id, duplicate: true });
+    if (existing) {
+      if (value.journeyContext) await database().prepare("INSERT OR IGNORE INTO sandbox_journey_issue_links (issue_id,run_id,step_id,created_at) VALUES (?,?,?,?)").bind(existing.id, value.journeyContext.runId, value.journeyContext.stepId, Date.now()).run();
+      return json({ id: existing.id, duplicate: true });
+    }
     const id = randomUUID();
     const now = Date.now();
     const issueStatement = database().prepare(`INSERT INTO sandbox_issues (id,fingerprint,created_by,title,user_role,workflow_area,issue_type,priority,description,expected_behavior,actual_behavior,page_url,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(
@@ -111,6 +128,9 @@ export async function POST(request: Request) {
       value.workflowArea, value.issueType, value.priority, value.description,
       value.expectedBehavior, value.actualBehavior, value.pageUrl, "Open", now, now,
     );
+    const journeyStatement = value.journeyContext
+      ? database().prepare("INSERT INTO sandbox_journey_issue_links (issue_id,run_id,step_id,created_at) VALUES (?,?,?,?)").bind(id, value.journeyContext.runId, value.journeyContext.stepId, now)
+      : null;
     if (value.annotation) {
       const annotation = value.annotation;
       const annotationStatement = database().prepare(`INSERT INTO sandbox_issue_annotations (issue_id,selected_element_label,selected_element_tag,selected_element_selector,selected_element_text,module,auction_id,viewport_width,viewport_height,element_bounds,user_agent,browser_language,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(
@@ -128,8 +148,9 @@ export async function POST(request: Request) {
         annotation.language,
         now,
       );
-      await database().batch([issueStatement, annotationStatement]);
-    } else await issueStatement.run();
+      await database().batch([issueStatement, annotationStatement, ...(journeyStatement ? [journeyStatement] : [])]);
+    } else if (journeyStatement) await database().batch([issueStatement, journeyStatement]);
+    else await issueStatement.run();
     return json({ id, duplicate: false }, 201);
   } catch (error) {
     console.error("Unable to save sandbox issue:", error);

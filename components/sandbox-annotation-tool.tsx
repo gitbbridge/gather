@@ -203,6 +203,10 @@ export function SandboxAnnotationTool() {
     setSaving(true);
     setMessage("");
     try {
+      const url = new URL(window.location.href);
+      const journeyRunId = url.searchParams.get("journeyRun");
+      const journeyStepId = url.searchParams.get("journeyStep");
+      const journeyRole = url.searchParams.get("journeyRole");
       const response = await fetch("/api/testing/issues", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -217,6 +221,11 @@ export function SandboxAnnotationTool() {
           actualBehavior: selected.annotation.selectedElementText,
           pageUrl: window.location.href,
           annotation: selected.annotation,
+          journeyContext: journeyRunId && journeyStepId && journeyRole ? {
+            runId: journeyRunId,
+            stepId: journeyStepId,
+            role: journeyRole,
+          } : undefined,
         }),
       });
       const result = (await response.json()) as { error?: string; duplicate?: boolean };

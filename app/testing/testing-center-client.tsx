@@ -17,6 +17,7 @@ import {
   Users,
 } from "lucide-react";
 import { sandboxPageGroups } from "@/lib/sandbox-page-directory";
+import UserJourneys from "./user-journeys";
 
 const roles = [
   "Nonprofit Organizer",
@@ -48,6 +49,8 @@ type Issue = {
   annotationViewportWidth?: number | null;
   annotationViewportHeight?: number | null;
   annotationSelector?: string | null;
+  journeyRunId?: string | null;
+  journeyStepId?: string | null;
 };
 
 type IssueForm = Pick<Issue, "userRole" | "workflowArea" | "issueType" | "priority" | "description" | "expectedBehavior" | "actualBehavior" | "pageUrl"> & {
@@ -211,6 +214,7 @@ export default function TestingCenterClient() {
 
   return (
     <div className="space-y-8">
+      <UserJourneys />
       <section className="rounded-3xl border border-[#cfe0d6] bg-[#edf5f0] p-6 shadow-sm sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-8">
         <div className="flex items-start gap-3"><div className="rounded-xl bg-white p-2.5 text-[#175b47]"><DatabaseZap className="h-5 w-5" /></div><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#56806d]">Reusable demo data</p><h2 className="mt-1 text-xl font-semibold text-[#173d31]">Organizer foundation seed</h2><p className="mt-1 max-w-2xl text-sm leading-6 text-[#567066]">Creates or refreshes two nonprofits, four auctions, supporters, bidding activity, payments, tags, and notes. It is safe to run again and never writes to production.</p>{seedMessage && <p role="status" className="mt-2 text-sm font-semibold text-[#175b47]">{seedMessage}</p>}</div></div>
         <button type="button" disabled={seeding} onClick={() => void seedOrganizerFoundation()} className="mt-5 min-h-11 shrink-0 rounded-full bg-[#175b47] px-5 font-semibold text-white hover:bg-[#104737] disabled:opacity-60 sm:mt-0">{seeding ? "Seeding…" : "Seed organizer workspace"}</button>
@@ -322,6 +326,7 @@ export default function TestingCenterClient() {
               <div className="flex flex-wrap items-start justify-between gap-3"><div><div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold text-[#173d31]">{issue.title}</h3><span className="rounded-full bg-[#edf5f0] px-2.5 py-1 text-xs font-semibold text-[#315a49]">{issue.priority}</span><span className="rounded-full bg-[#f4f4f4] px-2.5 py-1 text-xs">{issue.issueType}</span></div><p className="mt-2 text-sm text-[#66786f]">{issue.userRole} · {issue.workflowArea} · {new Date(issue.createdAt).toLocaleString()}</p></div><select aria-label={`Status for ${issue.title}`} value={issue.status} onChange={(e) => void updateStatus(issue.id, e.target.value as Issue["status"])} className="min-h-10 rounded-xl border border-[#cfdad3] bg-white px-3 text-sm font-semibold">{statuses.map((status) => <option key={status}>{status}</option>)}</select></div>
               <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-[#30483e]">{issue.description}</p>
               {issue.annotationElement && <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950"><p className="font-semibold">Annotated element: {issue.annotationElement}</p><p className="mt-1 text-xs text-amber-800">{issue.annotationModule}{issue.annotationAuctionId ? ` · Auction ${issue.annotationAuctionId}` : ""}{issue.annotationViewportWidth && issue.annotationViewportHeight ? ` · ${issue.annotationViewportWidth} × ${issue.annotationViewportHeight}` : ""}</p>{issue.annotationSelector && <code className="mt-2 block overflow-x-auto whitespace-nowrap rounded bg-white/70 px-2 py-1 text-[11px]">{issue.annotationSelector}</code>}</div>}
+              {issue.journeyStepId && <div className="mt-3 rounded-xl border border-sky-100 bg-sky-50 px-4 py-3 text-xs font-semibold text-sky-900">Linked User Journey step: {issue.journeyStepId}</div>}
               <a href={issue.pageUrl} className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#175b47] hover:underline">Recorded page <ExternalLink className="h-3.5 w-3.5" /></a>
             </article>
           ))}
