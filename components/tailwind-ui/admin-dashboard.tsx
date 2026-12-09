@@ -94,7 +94,7 @@ export function AdminDashboard({
     {
       label: "Auction items",
       detail: auction.items
-        ? `${auction.items} items listed`
+        ? `${auction.items} item${auction.items === 1 ? "" : "s"} listed`
         : "Add your first item",
       done: auction.items > 0,
       action: onManageItems,
@@ -401,7 +401,7 @@ function Metric({
         />
       </div>
       <p className="mt-2 text-3xl font-semibold tracking-tight">{value}</p>
-      <p className="mt-1 text-xs text-muted-foreground">{detail}</p>
+      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{detail}</p>
     </div>
   );
 }
@@ -414,7 +414,7 @@ function MoneyMetric({ label, value, detail, ready = false }: { label: string; v
         <span className={`size-2 rounded-full ${ready ? "bg-[#2f7d5b]" : "bg-[#d4ddd7]"}`} />
       </div>
       <p className="mt-2 text-2xl font-semibold tracking-tight">{value}</p>
-      <p className="mt-1 text-xs text-muted-foreground">{detail}</p>
+      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{detail}</p>
     </div>
   );
 }

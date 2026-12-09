@@ -114,6 +114,7 @@ export default function AuctionApp({
     [search, setSearch] = useState(""),
     [sort, setSort] = useState("featured"),
     [selected, setSelected] = useState<Item | null>(null),
+    [editingItem, setEditingItem] = useState<Item | null>(null),
     [modal, setModal] = useState(""),
     [busy, setBusy] = useState(false),
     [amount, setAmount] = useState(""),
@@ -341,8 +342,8 @@ export default function AuctionApp({
         </SidebarHeader>
         <SidebarContent className="px-4">
           {!bidderMode ? (
-            <div className="rounded-xl border bg-white px-3 py-3 mb-6">
-              <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
+            <div className="mb-6 rounded-xl border bg-white px-4 py-4">
+              <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                 Your fundraiser
               </p>
               <Select
@@ -356,7 +357,7 @@ export default function AuctionApp({
                   }
                 }}
               >
-                <SelectTrigger className="border-0 shadow-none p-0 w-full font-medium">
+                <SelectTrigger className="h-12 w-full border-0 p-0 text-base font-medium shadow-none">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -393,7 +394,7 @@ export default function AuctionApp({
                 <SidebarMenuButton
                   onClick={() => setView(name)}
                   isActive={view === name}
-                  className="h-11 rounded-lg px-3 text-[14px] mb-1 data-[active=true]:bg-[#e3efe8] data-[active=true]:text-[#175b47]"
+                  className="mb-1 h-12 rounded-lg px-3 text-base data-[active=true]:bg-[#e3efe8] data-[active=true]:text-[#175b47]"
                 >
                   <Icon />
                   <span>{name}</span>
@@ -418,7 +419,7 @@ export default function AuctionApp({
                     <SidebarMenuButton
                       onClick={() => setView(name)}
                       isActive={view === name}
-                      className="h-11 px-3 text-[14px] data-[active=true]:bg-[#e3efe8]"
+                      className="h-12 px-3 text-base data-[active=true]:bg-[#e3efe8]"
                     >
                       <Icon />
                       <span>{name}</span>
@@ -430,7 +431,7 @@ export default function AuctionApp({
           )}
           <div className="mt-auto mx-1 p-4 rounded-xl bg-[#eaf1ed]">
             <Gift className="text-[#175b47] mb-3" size={22} />
-            <p className="font-semibold text-sm">
+            <p className="text-base font-semibold">
               A little generosity.
               <br />A lasting difference.
             </p>
@@ -439,7 +440,7 @@ export default function AuctionApp({
             </p>
             <button
               onClick={() => setModal("donate")}
-              className="text-sm font-semibold mt-4 flex gap-2 items-center text-[#175b47]"
+              className="mt-4 flex min-h-11 items-center gap-2 text-base font-semibold text-[#175b47]"
             >
               Make a donation <ArrowUpRight size={16} />
             </button>
@@ -452,16 +453,16 @@ export default function AuctionApp({
                 ? setModal("account")
                 : window.location.assign("/signin-with-chatgpt?return_to=/")
             }
-            className="flex items-center gap-3 text-left"
+            className="flex min-h-12 items-center gap-3 text-left"
           >
             <span className="rounded-full size-9 bg-[#e6e8df] flex items-center justify-center text-sm font-semibold">
               {data.user?.name.slice(0, 1).toUpperCase() || "G"}
             </span>
             <span className="min-w-0">
-              <span className="block text-sm font-semibold truncate max-w-36">
+              <span className="block max-w-36 truncate text-base font-semibold">
                 {data.user?.name || "Welcome, guest"}
               </span>
-              <span className="block text-xs text-muted-foreground">
+              <span className="block text-sm text-muted-foreground">
                 {data.user ? "Your account" : "Sign in to participate"}
               </span>
             </span>
@@ -480,7 +481,7 @@ export default function AuctionApp({
               size={14}
               className="hidden text-muted-foreground sm:block"
             />
-            <span className="truncate text-sm font-medium">{a.name}</span>
+            <span className="truncate text-base font-medium">{a.name}</span>
           </div>
           <div className="flex shrink-0 items-center gap-2 sm:gap-4">
             <span className="hidden rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 sm:inline">
@@ -495,8 +496,7 @@ export default function AuctionApp({
             </button>
             <Button
               onClick={() => setModal("donate")}
-              size="sm"
-              className="bg-[#175b47] hover:bg-[#104532] gap-2"
+              className="min-h-12 gap-2 bg-[#175b47] px-4 text-base hover:bg-[#104532]"
             >
               <Heart size={15} />
               <span className="hidden min-[380px]:inline">Donate</span>
@@ -504,8 +504,8 @@ export default function AuctionApp({
           </div>
         </header>
         <main className="mx-auto w-full max-w-[1550px] px-4 py-5 pb-28 sm:p-5 sm:pb-28 lg:p-9 lg:pb-10">
-          <div className="mb-5 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
-            <ShieldCheck className="mt-0.5 shrink-0" size={15} /> Private
+          <div className="mb-5 flex items-start gap-2 text-sm leading-relaxed text-muted-foreground">
+            <ShieldCheck className="mt-0.5 shrink-0" size={17} /> Private
             preview · Test activity only. No money is collected.
           </div>
           {error && (
@@ -909,21 +909,22 @@ export default function AuctionApp({
                 description="A thoughtful collection for a meaningful cause."
                 auctionId={data.id || id}
               />
-              <div className="flex gap-3 mb-6">
+              <div className="mb-6 flex flex-wrap gap-3">
                 <Button
+                  className="min-h-12 px-5 text-base"
                   onClick={() =>
-                    data.owner ? setModal("item") : setModal("create")
+                    data.owner ? (setEditingItem(null), setModal("item")) : setModal("create")
                   }
                 >
                   <Plus size={16} />
                   Add an item
                 </Button>
-                <Button variant="outline" onClick={exportReport}>
+                <Button className="min-h-12 px-5 text-base" variant="outline" onClick={exportReport}>
                   <Download size={16} />
                   Export CSV
                 </Button>
               </div>
-              <div className="panel p-0 overflow-hidden">
+              <div className="panel overflow-x-auto p-0">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -933,13 +934,14 @@ export default function AuctionApp({
                       <TableHead>Current bid</TableHead>
                       <TableHead>Bidders</TableHead>
                       <TableHead>Status</TableHead>
+                      <TableHead className="pr-5 text-right">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {a.items.map((i) => (
                       <TableRow key={i.id}>
-                        <TableCell className="pl-5 py-5 font-medium">
-                          <button onClick={() => openItem(i)}>{i.title}</button>
+                        <TableCell className="min-w-64 py-5 pl-5 text-base font-semibold">
+                          {i.title}
                         </TableCell>
                         <TableCell>{i.category}</TableCell>
                         <TableCell>{money(i.value)}</TableCell>
@@ -953,6 +955,19 @@ export default function AuctionApp({
                               : now >= i.ends
                                 ? "Closed"
                                 : "Open"}
+                        </TableCell>
+                        <TableCell className="pr-5 text-right">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            className="min-h-11 px-4 text-base"
+                            onClick={() => {
+                              setEditingItem(i);
+                              setModal("edit-item");
+                            }}
+                          >
+                            Edit item
+                          </Button>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -1203,7 +1218,10 @@ export default function AuctionApp({
       <Dialog
         open={!!modal}
         onOpenChange={(o) => {
-          if (!o) setModal("");
+          if (!o) {
+            setModal("");
+            setEditingItem(null);
+          }
         }}
       >
         <DialogContent className="max-h-[90vh] overflow-auto">
@@ -1213,8 +1231,8 @@ export default function AuctionApp({
                 ? "Create your test auction"
                 : modal === "donate"
                   ? "Give a little good"
-                  : modal === "item"
-                    ? "Add an auction item"
+                  : modal === "item" || modal === "edit-item"
+                    ? modal === "edit-item" ? "Edit auction item" : "Add an auction item"
                     : modal === "account"
                       ? "Your account"
                       : "About this preview"}
@@ -1224,8 +1242,8 @@ export default function AuctionApp({
                 ? "Your own private workspace, with sample items to get started."
                 : modal === "donate"
                   ? "Record a test donation to explore the giving experience."
-                  : modal === "item"
-                    ? "Tell bidders what makes this donation special."
+                  : modal === "item" || modal === "edit-item"
+                    ? modal === "edit-item" ? "Update the item details bidders will see." : "Tell bidders what makes this donation special."
                     : modal === "account"
                       ? "Signed in through ChatGPT."
                       : "A working foundation for nonprofit silent auctions."}
@@ -1324,14 +1342,16 @@ export default function AuctionApp({
                 Record test donation
               </Button>
             </form>
-          ) : modal === "item" ? (
+          ) : modal === "item" || modal === "edit-item" ? (
             <form
+              key={editingItem?.id || "new-item"}
               className="space-y-4"
               onSubmit={async (e) => {
                 e.preventDefault();
                 const f = new FormData(e.currentTarget);
                 if (
-                  await act("item", {
+                  await act(editingItem ? "update_item" : "item", {
+                    item: editingItem?.id,
                     title: f.get("title"),
                     donor: f.get("donor"),
                     description: f.get("description"),
@@ -1341,19 +1361,20 @@ export default function AuctionApp({
                   })
                 ) {
                   setModal("");
-                  toast.success("Item added");
+                  setEditingItem(null);
+                  toast.success(editingItem ? "Item updated" : "Item added");
                 }
               }}
             >
               <Field label="Item title">
-                <Input name="title" minLength={3} maxLength={100} required />
+                <Input name="title" className="h-12 text-base" defaultValue={editingItem?.title || ""} minLength={3} maxLength={100} required />
               </Field>
               <Field label="Donated by">
-                <Input name="donor" minLength={2} maxLength={100} required />
+                <Input name="donor" className="h-12 text-base" defaultValue={editingItem?.donor || ""} minLength={2} maxLength={100} required />
               </Field>
               <Field label="Category">
-                <Select name="category" defaultValue="Experiences">
-                  <SelectTrigger className="w-full">
+                <Select name="category" defaultValue={editingItem?.category || "Experiences"}>
+                  <SelectTrigger className="h-12 w-full text-base">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1368,7 +1389,8 @@ export default function AuctionApp({
               <Field label="Description & redemption details">
                 <textarea
                   name="description"
-                  className="w-full border rounded-md p-3"
+                  className="min-h-32 w-full rounded-md border p-3 text-base"
+                  defaultValue={editingItem?.description || ""}
                   required
                   minLength={10}
                   maxLength={2000}
@@ -1376,14 +1398,14 @@ export default function AuctionApp({
               </Field>
               <div className="grid grid-cols-2 gap-4">
                 <Field label="Starting bid (USD)">
-                  <Input name="start" type="number" min="1" step="1" required />
+                  <Input name="start" className="h-12 text-base" defaultValue={editingItem ? editingItem.start / 100 : ""} type="number" min="1" step="1" required />
                 </Field>
                 <Field label="Estimated value (USD)">
-                  <Input name="value" type="number" min="1" step="1" required />
+                  <Input name="value" className="h-12 text-base" defaultValue={editingItem ? editingItem.value / 100 : ""} type="number" min="1" step="1" required />
                 </Field>
               </div>
-              <Button className="w-full" disabled={busy}>
-                Add item
+              <Button className="h-12 w-full text-base" disabled={busy}>
+                {editingItem ? "Save item changes" : "Add item"}
               </Button>
             </form>
           ) : modal === "account" ? (
@@ -1486,11 +1508,11 @@ function PageTitle({
       <p className="mt-2 text-muted-foreground">{description}</p>
       {title === "Manage auction items" && (
         <div className="mt-5 inline-flex rounded-lg border bg-white p-1">
-          <span className="rounded-md bg-[#175b47] px-4 py-2 text-sm font-medium text-white">
+          <span className="flex min-h-11 items-center rounded-md bg-[#175b47] px-4 py-2 text-base font-medium text-white">
             Auction items
           </span>
           <a
-            className="rounded-md px-4 py-2 text-sm font-medium"
+            className="flex min-h-11 items-center rounded-md px-4 py-2 text-base font-medium"
             href={`/admin/experiences${auctionId ? `?auction=${encodeURIComponent(auctionId)}` : ""}`}
           >
             Give Holidays Experiences
@@ -1509,7 +1531,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="block text-sm font-medium mb-2">{label}</span>
+      <span className="mb-2 block text-base font-medium">{label}</span>
       {children}
     </label>
   );

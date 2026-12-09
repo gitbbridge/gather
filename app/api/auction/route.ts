@@ -58,6 +58,7 @@ const input = z.object({
     "buy",
     "settings",
     "item",
+    "update_item",
     "travel_item",
     "publish_item",
     "remove_item",
@@ -534,6 +535,7 @@ export async function POST(req: Request) {
         [
           "settings",
           "item",
+          "update_item",
           "travel_item",
           "publish_item",
           "remove_item",
@@ -623,6 +625,29 @@ export async function POST(req: Request) {
           sold: false,
           ends: a.ends,
         });
+      }
+      if (x.action === "update_item") {
+        if (!item) throw Error("Item not found.");
+        if (
+          !x.title ||
+          !x.description ||
+          !x.donor ||
+          !x.start ||
+          !x.value ||
+          !x.category
+        )
+          throw Error("Complete every item field.");
+        if ((item.bids.length || item.sold) && x.start !== item.start)
+          throw Error("The starting bid cannot change after bidding begins.");
+        item.title = x.title;
+        item.description = x.description;
+        item.donor = x.donor;
+        item.category = x.category;
+        item.value = x.value;
+        if (!item.bids.length && !item.sold) {
+          item.start = x.start;
+          item.price = x.start;
+        }
       }
       if (x.action === "travel_item") {
         if (!x.packageId || !x.start || !x.increment)
@@ -724,7 +749,7 @@ export async function POST(req: Request) {
       if (result.meta.changes) {
         if (
           owner &&
-          ["item", "travel_item", "publish_item", "remove_item"].includes(
+          ["item", "update_item", "travel_item", "publish_item", "remove_item"].includes(
             x.action,
           ) &&
           row.nonprofit_id

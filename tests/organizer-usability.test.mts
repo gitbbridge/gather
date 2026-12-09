@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+
+const read = (path: string) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
+
+test('organizer navigation uses comfortable labels and 48px targets', async () => {
+  const shell = await read('components/organizer-shell.tsx');
+  assert.match(shell, /min-h-12 items-center gap-3 rounded-lg px-3 text-base/);
+  assert.match(shell, /min-h-12 cursor-pointer[^>]+text-base/);
+});
+
+test('onboarding progress and primary actions remain readable', async () => {
+  const onboarding = await read('app/onboarding/onboarding-client.tsx');
+  assert.match(onboarding, /aria-label="Setup progress"/);
+  assert.match(onboarding, /className="h-12 px-6 text-base"/);
+  assert.match(onboarding, /hasCustomItems = draft\.items\.some/);
+  assert.match(onboarding, /Give Holidays claim workflow only/);
+});
+
+test('organizers get a dedicated item editing path', async () => {
+  const client = await read('app/auction-app.tsx');
+  const route = await read('app/api/auction/route.ts');
+  assert.match(client, /setModal\("edit-item"\)/);
+  assert.match(client, />\s*Edit item\s*</);
+  assert.match(client, /act\(editingItem \? "update_item" : "item"/);
+  assert.match(route, /if \(x\.action === "update_item"\)/);
+  assert.match(route, /The starting bid cannot change after bidding begins/);
+});
+
+test('dashboard item count has correct singular grammar', async () => {
+  const dashboard = await read('components/tailwind-ui/admin-dashboard.tsx');
+  assert.match(dashboard, /auction\.items === 1 \? "" : "s"/);
+});

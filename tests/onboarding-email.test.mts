@@ -32,6 +32,8 @@ test('onboarding presents account email as read-only and keeps contact email sep
   );
   assert.match(source, />Account email</);
   assert.match(source, /readOnly/);
-  assert.match(source, /organization contact email, when needed, is managed separately/i);
+  assert.match(source, /verified address is used only for your Gather sign-in/i);
+  assert.match(source, />Organization contact email/);
+  assert.match(source, /Shown publicly when you add a contact section/i);
   assert.doesNotMatch(source, /update\(\{ email:/);
 });
