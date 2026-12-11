@@ -1008,7 +1008,23 @@ export default function AuctionApp({
                                 : "Open"}
                         </TableCell>
                         <TableCell className="pr-5">
-                          <div className="flex justify-end gap-2">
+                          <div className="flex flex-wrap justify-end gap-2">
+                            {!i.bidCount && !i.sold && (
+                              <Button
+                                type="button"
+                                variant={i.isPublished === false ? "default" : "outline"}
+                                className="min-h-11 px-4 text-base"
+                                disabled={busy}
+                                aria-label={`${i.isPublished === false ? "Publish" : "Move to draft"} ${i.title}`}
+                                onClick={async () => {
+                                  const publish = i.isPublished === false;
+                                  if (await act("publish_item", { item: i.id, publish }))
+                                    toast.success(publish ? "Item published" : "Item moved to drafts");
+                                }}
+                              >
+                                {i.isPublished === false ? "Publish" : "Move to draft"}
+                              </Button>
+                            )}
                             {i.source !== "give-holidays" && (
                               <Button
                                 type="button"

@@ -770,7 +770,8 @@ export async function POST(req: Request) {
       }
       if (x.action === "publish_item") {
         if (!item) throw Error("Item not found.");
-        if (item.bids.length) throw Error("Items with bids cannot be changed.");
+        if (item.bids.length || item.sold)
+          throw Error("Items with bids or purchases cannot be changed.");
         item.isPublished = !!x.publish;
       }
       if (x.action === "remove_item") {

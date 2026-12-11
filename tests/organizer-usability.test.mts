@@ -54,3 +54,13 @@ test('organizers can search and filter a growing item catalog', async () => {
   assert.match(client, /manageStatus === "bids"/);
   assert.match(client, /No auction items match these filters/);
 });
+
+test('organizers can publish and unpublish untouched items from the catalog', async () => {
+  const client = await read('app/auction-app.tsx');
+  const route = await read('app/api/auction/route.ts');
+  assert.match(client, /act\("publish_item", \{ item: i\.id, publish \}\)/);
+  assert.match(client, /Item moved to drafts/);
+  assert.match(client, /!i\.bidCount && !i\.sold/);
+  assert.match(route, /item\.bids\.length \|\| item\.sold/);
+  assert.match(route, /Items with bids or purchases cannot be changed/);
+});
