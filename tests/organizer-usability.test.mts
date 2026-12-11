@@ -64,3 +64,12 @@ test('organizers can publish and unpublish untouched items from the catalog', as
   assert.match(route, /item\.bids\.length \|\| item\.sold/);
   assert.match(route, /Items with bids or purchases cannot be changed/);
 });
+
+test('organizers can preview bidder-facing item details without bidding', async () => {
+  const client = await read('app/auction-app.tsx');
+  assert.match(client, /openItem\(i, true\)/);
+  assert.match(client, /Organizer preview/);
+  assert.match(client, /Bidding and purchase actions are disabled here/);
+  assert.match(client, /!previewingItem && <form/);
+  assert.match(client, /Draft item · not visible to bidders/);
+});

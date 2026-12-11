@@ -117,6 +117,7 @@ export default function AuctionApp({
     [manageStatus, setManageStatus] = useState("all"),
     [sort, setSort] = useState("featured"),
     [selected, setSelected] = useState<Item | null>(null),
+    [previewingItem, setPreviewingItem] = useState(false),
     [editingItem, setEditingItem] = useState<Item | null>(null),
     [modal, setModal] = useState(""),
     [busy, setBusy] = useState(false),
@@ -256,7 +257,8 @@ export default function AuctionApp({
       setBusy(false);
     }
   };
-  const openItem = (item: Item) => {
+  const openItem = (item: Item, preview = false) => {
+    setPreviewingItem(preview);
     setSelected(item);
     setAmount(
       String(
@@ -1009,6 +1011,14 @@ export default function AuctionApp({
                         </TableCell>
                         <TableCell className="pr-5">
                           <div className="flex flex-wrap justify-end gap-2">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              className="min-h-11 px-4 text-base"
+                              onClick={() => openItem(i, true)}
+                            >
+                              Preview
+                            </Button>
                             {!i.bidCount && !i.sold && (
                               <Button
                                 type="button"
@@ -1174,7 +1184,10 @@ export default function AuctionApp({
       <Dialog
         open={!!current}
         onOpenChange={(open) => {
-          if (!open) setSelected(null);
+          if (!open) {
+            setSelected(null);
+            setPreviewingItem(false);
+          }
         }}
       >
         <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-auto p-0 gap-0">
@@ -1200,6 +1213,14 @@ export default function AuctionApp({
                 />
               )}
               <p className="text-muted-foreground">{current.description}</p>
+              {previewingItem && (
+                <div className="my-4 rounded-lg border border-[#b9d2c7] bg-[#eef6f2] p-4 text-sm text-[#175b47]">
+                  <p className="font-semibold">Organizer preview</p>
+                  <p>
+                    This is how the item details will appear to bidders. Bidding and purchase actions are disabled here.
+                  </p>
+                </div>
+              )}
               <div className="grid grid-cols-3 gap-3 my-5 border-y py-4">
                 <div>
                   <p className="text-xs text-muted-foreground">Current bid</p>
@@ -1226,7 +1247,7 @@ export default function AuctionApp({
                   Your private maximum: {money(current.myMax)}.
                 </p>
               )}
-              <form
+              {!previewingItem && <form
                 onSubmit={async (e) => {
                   e.preventDefault();
                   if (
@@ -1274,8 +1295,8 @@ export default function AuctionApp({
                         ? "Sign up to bid"
                         : "Place test bid"}
                 </Button>
-              </form>
-              {current.buyNow > 0 && !current.sold && (
+              </form>}
+              {!previewingItem && current.buyNow > 0 && !current.sold && (
                 <Button
                   variant="outline"
                   className="w-full mt-3"
@@ -1292,14 +1313,18 @@ export default function AuctionApp({
                   Test buy now · {money(current.buyNow)}
                 </Button>
               )}
-              <a
+              {!previewingItem && <a
                 href={`/messages?auction=${encodeURIComponent(data.id || "")}&item=${encodeURIComponent(current.id)}&subject=${encodeURIComponent(current.title)}`}
                 className="mt-4 block min-h-11 content-center rounded-md border text-center text-sm font-semibold text-[#175b47] hover:bg-[#f4f7f5]"
               >
                 Ask the organizer a question
-              </a>
+              </a>}
               <p className="text-xs text-muted-foreground mt-4 text-center">
-                Test activity only. No payment or purchase obligation.
+                {previewingItem
+                  ? current.isPublished === false
+                    ? "Draft item · not visible to bidders"
+                    : "Published item"
+                  : "Test activity only. No payment or purchase obligation."}
               </p>
             </div>
           )}
