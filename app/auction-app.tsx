@@ -113,6 +113,8 @@ export default function AuctionApp({
     [view, setView] = useState(initialView),
     [category, setCategory] = useState("All items"),
     [search, setSearch] = useState(""),
+    [manageSearch, setManageSearch] = useState(""),
+    [manageStatus, setManageStatus] = useState("all"),
     [sort, setSort] = useState("featured"),
     [selected, setSelected] = useState<Item | null>(null),
     [editingItem, setEditingItem] = useState<Item | null>(null),
@@ -290,6 +292,23 @@ export default function AuctionApp({
             ? x.ends - y.ends
             : 0,
     );
+  const managedItems = a.items.filter((item) => {
+    const query = manageSearch.trim().toLowerCase();
+    const matchesSearch =
+      !query ||
+      `${item.title} ${item.donor} ${item.category}`.toLowerCase().includes(query);
+    const matchesStatus =
+      manageStatus === "all" ||
+      (manageStatus === "draft" && item.isPublished === false) ||
+      (manageStatus === "open" &&
+        item.isPublished !== false &&
+        !item.sold &&
+        now < item.ends) ||
+      (manageStatus === "bids" && item.bidCount > 0) ||
+      (manageStatus === "sold" && item.sold) ||
+      (manageStatus === "closed" && !item.sold && now >= item.ends);
+    return matchesSearch && matchesStatus;
+  });
   const current = selected
     ? a.items.find((i) => i.id === selected.id) || selected
     : null;
@@ -926,6 +945,34 @@ export default function AuctionApp({
                   Export CSV
                 </Button>
               </div>
+              <div className="mb-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px]">
+                <div className="relative">
+                  <Search
+                    size={18}
+                    className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
+                  />
+                  <Input
+                    aria-label="Search auction items"
+                    className="h-12 pl-11 text-base"
+                    value={manageSearch}
+                    onChange={(event) => setManageSearch(event.target.value)}
+                    placeholder="Search title, donor, or category"
+                  />
+                </div>
+                <Select value={manageStatus} onValueChange={setManageStatus}>
+                  <SelectTrigger className="h-12 text-base" aria-label="Filter items by status">
+                    <SelectValue placeholder="All statuses" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All statuses</SelectItem>
+                    <SelectItem value="draft">Drafts</SelectItem>
+                    <SelectItem value="open">Open</SelectItem>
+                    <SelectItem value="bids">With bids</SelectItem>
+                    <SelectItem value="sold">Reserved</SelectItem>
+                    <SelectItem value="closed">Closed</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
               <div className="panel overflow-x-auto p-0">
                 <Table>
                   <TableHeader>
@@ -940,7 +987,7 @@ export default function AuctionApp({
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {a.items.map((i) => (
+                    {managedItems.map((i) => (
                       <TableRow key={i.id}>
                         <TableCell className="min-w-64 py-5 pl-5 text-base font-semibold">
                           {i.title}
@@ -991,6 +1038,13 @@ export default function AuctionApp({
                         </TableCell>
                       </TableRow>
                     ))}
+                    {!managedItems.length && (
+                      <TableRow>
+                        <TableCell colSpan={7} className="h-28 text-center text-base text-muted-foreground">
+                          No auction items match these filters.
+                        </TableCell>
+                      </TableRow>
+                    )}
                   </TableBody>
                 </Table>
               </div>

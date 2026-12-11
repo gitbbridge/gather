@@ -45,3 +45,12 @@ test('organizers can duplicate custom items into safe drafts', async () => {
   assert.match(route, /isPublished: false/);
   assert.match(route, /Give Holidays packages must be added from the package catalog/);
 });
+
+test('organizers can search and filter a growing item catalog', async () => {
+  const client = await read('app/auction-app.tsx');
+  assert.match(client, /aria-label="Search auction items"/);
+  assert.match(client, /aria-label="Filter items by status"/);
+  assert.match(client, /manageStatus === "draft"/);
+  assert.match(client, /manageStatus === "bids"/);
+  assert.match(client, /No auction items match these filters/);
+});
