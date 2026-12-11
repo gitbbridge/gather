@@ -36,7 +36,7 @@ test('donations, buy-now orders, and winning bids remain distinct commitments', 
   assert.equal(person.donationTotal, 50000);
   assert.equal(person.totalCommitment, 100000);
   assert.match(followupMessage(person, auction.organization), /won .* and also made a donation/i);
-  assert.match(followupMessage(person, auction.organization), /test closeout/i);
+  assert.match(followupMessage(person, auction.organization), /total recorded activity/i);
 });
 
 test('closeout preserves operational statuses without treating them as payment', () => {
@@ -47,7 +47,7 @@ test('closeout preserves operational statuses without treating them as payment',
     [{ userId: 'donor-1', name: 'Maria Lopez', email: 'maria@example.com' }],
     [{ userId: 'donor-1', pickupStatus: 'not_applicable', followupStatus: 'complete' }],
   );
-  assert.equal(result.participants[0].paymentStatus, 'not_collected_test_mode');
+  assert.equal(result.participants[0].paymentStatus, 'not_invoiced');
   assert.equal(result.participants[0].followupStatus, 'complete');
   assert.equal(result.outstanding, 0);
 });

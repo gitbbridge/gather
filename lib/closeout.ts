@@ -6,7 +6,8 @@ export type ParticipantCloseout = {
   userId: string; supporterId?: string; name: string; email: string; bidderNumber: string;
   bidCount: number; itemsWon: string[]; winningBidTotal: number;
   donationTotal: number; buyNowTotal: number; totalCommitment: number;
-  activity: string[]; paymentStatus: 'not_collected_test_mode';
+  activity: string[]; paymentStatus: 'not_invoiced'|'open'|'paid'|'failed'|'partially_refunded'|'refunded';
+  invoiceId?: string; invoiceTotalDue?: number; invoicePaidAt?: string|null;
   pickupStatus: string; followupStatus: string; lastActivity: number;
 };
 
@@ -31,7 +32,7 @@ export function buildCloseout(auction: Auction, registrations: Registration[], s
     const donationTotal = donations.reduce((sum, donation) => sum + donation.amount, 0);
     const activity = [won.length ? 'Winner' : '', donations.length ? 'Donor' : '', orders.length ? 'Buy now' : '', bids.length && !won.length ? 'Bidder only' : ''].filter(Boolean);
     const lastActivity = Math.max(0, ...bids.map(b => b.at), ...orders.map(o => o.at), ...donations.map(d => d.at));
-    return { userId, name: registration?.name || `Bidder ${userId.slice(-6)}`, email: registration?.email || '', bidderNumber: userId.slice(-6).toUpperCase(), bidCount: bids.length, itemsWon: won.map(item => item.title), winningBidTotal, donationTotal, buyNowTotal, totalCommitment: winningBidTotal + donationTotal + buyNowTotal, activity, paymentStatus: 'not_collected_test_mode' as const, pickupStatus: won.length ? status?.pickupStatus || 'pending' : 'not_applicable', followupStatus: status?.followupStatus || 'not_sent', lastActivity };
+    return { userId, name: registration?.name || `Bidder ${userId.slice(-6)}`, email: registration?.email || '', bidderNumber: userId.slice(-6).toUpperCase(), bidCount: bids.length, itemsWon: won.map(item => item.title), winningBidTotal, donationTotal, buyNowTotal, totalCommitment: winningBidTotal + donationTotal + buyNowTotal, activity, paymentStatus: 'not_invoiced' as const, pickupStatus: won.length ? status?.pickupStatus || 'pending' : 'not_applicable', followupStatus: status?.followupStatus || 'not_sent', lastActivity };
   }).sort((a,b) => b.totalCommitment - a.totalCommitment || b.lastActivity - a.lastActivity);
 
   const auctionRaised = participants.reduce((sum,p)=>sum+p.winningBidTotal,0);
@@ -42,9 +43,10 @@ export function buildCloseout(auction: Auction, registrations: Registration[], s
 
 export function followupMessage(person: ParticipantCloseout, organization: string) {
   const intro = `Hi ${person.name}, thank you for supporting ${organization}.`;
-  if (person.itemsWon.length && person.donationTotal) return `${intro} You won ${person.itemsWon.join(', ')} and also made a donation. This test closeout records ${format(person.totalCommitment)} in total commitments. We’ll follow up separately about payment and pickup.`;
-  if (person.itemsWon.length) return `${intro} You won ${person.itemsWon.join(', ')}. This test closeout records ${format(person.totalCommitment)} in commitments. We’ll follow up separately about payment and pickup.`;
-  if (person.donationTotal) return `${intro} We’re grateful for your ${format(person.donationTotal)} test donation commitment.`;
+  const payment = person.paymentStatus==='paid'?'Your payment is confirmed.':person.paymentStatus==='open'?'Your combined invoice is ready in My Wins.':'We’ll follow up separately about payment and pickup.';
+  if (person.itemsWon.length && person.donationTotal) return `${intro} You won ${person.itemsWon.join(', ')} and also made a donation. Your total recorded activity is ${format(person.totalCommitment)}. ${payment}`;
+  if (person.itemsWon.length) return `${intro} You won ${person.itemsWon.join(', ')} for ${format(person.winningBidTotal)}. ${payment}`;
+  if (person.donationTotal) return `${intro} We’re grateful for your ${format(person.donationTotal)} donation.`;
   return `${intro} We appreciate your participation in the auction.`;
 }
 const format=(cents:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(cents/100);

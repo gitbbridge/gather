@@ -23,7 +23,7 @@ assert.equal(response.status, 200);
 let closeout = await response.json();
 assert.equal(closeout.participants.length, 1);
 assert.deepEqual(closeout.participants[0].activity, ['Bidder only']);
-assert.equal(closeout.participants[0].paymentStatus, 'not_collected_test_mode');
+assert.equal(closeout.participants[0].paymentStatus, 'not_invoiced');
 
 const updated = await post('/api/closeout', { auctionId: created.data.id, userId: closeout.participants[0].userId, pickupStatus: 'not_applicable', followupStatus: 'complete' });
 assert.equal(updated.status, 200, JSON.stringify(updated.data));
@@ -34,4 +34,4 @@ assert.equal(closeout.participants[0].pickupStatus, 'not_applicable');
 
 const denied = await fetch(origin + '/api/closeout?auction=' + created.data.id);
 assert.equal(denied.status, 401);
-console.log('PASS: owner-only closeout report, participant rollup, explicit test payment state, and persistent action statuses.');
+console.log('PASS: owner-only closeout report, participant rollup, invoice-aware payment state, and persistent action statuses.');
