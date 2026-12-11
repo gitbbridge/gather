@@ -270,7 +270,13 @@ const updateModule = z.object({
 
 const updateFeature = z.object({
   featureId: plannerRecordId,
-  changes: z.record(z.string(), z.union([z.string(), z.null()])),
+  changes: z.object({
+    name: z.string().trim().min(2).max(200).optional(),
+    description: z.string().trim().max(50_000).optional(),
+    functionalSpecification: z.string().trim().max(100_000).optional(),
+    acceptanceCriteria: z.string().trim().max(100_000).optional(),
+    status: z.enum(statuses).optional(),
+  }).refine((changes) => Object.keys(changes).length > 0, "No feature changes supplied."),
 });
 
 export async function POST(request: Request) {

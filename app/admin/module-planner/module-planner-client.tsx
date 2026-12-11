@@ -296,7 +296,17 @@ function PlannerDialog({ dialog, data, saving, close, submit }: { dialog: NonNul
   const update = (name: string, value: string | number | boolean) => setForm((current) => ({ ...current, [name]: value }));
   const save = async () => {
     if (dialog.kind === "module") await submit(selectedModule ? { action: "module.update", moduleId: selectedModule.id, changes: form } : { action: "module.create", ...form }, selectedModule ? "Module updated" : "Module created");
-    if (dialog.kind === "feature") await submit(selectedFeature ? { action: "feature.update", featureId: selectedFeature.id, changes: form } : { action: "feature.create", moduleId: dialog.moduleId, ...form }, selectedFeature ? "Feature updated" : "Feature added");
+    if (dialog.kind === "feature") await submit(selectedFeature ? {
+      action: "feature.update",
+      featureId: selectedFeature.id,
+      changes: {
+        name: form.name,
+        description: form.description,
+        functionalSpecification: form.functionalSpecification,
+        acceptanceCriteria: form.acceptanceCriteria,
+        status: form.status,
+      },
+    } : { action: "feature.create", moduleId: dialog.moduleId, ...form }, selectedFeature ? "Feature updated" : "Feature added");
     if (dialog.kind === "featureProposal") await submit({ action: "proposal.create", moduleId: dialog.moduleId, featureId: dialog.feature.id, proposalType: "feature.field", fieldName: form.fieldName, proposedValue: form.proposedValue, reason: form.reason }, "Feature change proposed");
     if (dialog.kind === "dependencies") await submit({ action: "dependencies.set", moduleId: dialog.module.id, dependencyIds: String(form.dependencyIds || "").split(",").filter(Boolean) }, "Dependencies updated");
     if (dialog.kind === "proposal") await submit({ action: "proposal.create", moduleId: dialog.module.id, proposalType: "module.field", fieldName: form.fieldName, proposedValue: form.proposedValue, reason: form.reason }, "Proposed change submitted");
