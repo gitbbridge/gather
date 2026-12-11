@@ -324,6 +324,9 @@ export default function AuctionApp({
               ? left.ends - right.ends
               : 0,
     );
+  const filteredDraftIds = managedItems
+    .filter((item) => item.isPublished === false && !item.bidCount && !item.sold)
+    .map((item) => item.id);
   const current = selected
     ? a.items.find((i) => i.id === selected.id) || selected
     : null;
@@ -959,6 +962,27 @@ export default function AuctionApp({
                   <Download size={16} />
                   Export CSV
                 </Button>
+                {!!filteredDraftIds.length && (
+                  <Button
+                    className="min-h-12 px-5 text-base"
+                    variant="outline"
+                    disabled={busy}
+                    onClick={async () => {
+                      if (
+                        window.confirm(
+                          `Publish ${filteredDraftIds.length} filtered draft${filteredDraftIds.length === 1 ? "" : "s"} to bidders?`,
+                        ) &&
+                        (await act("publish_drafts", { items: filteredDraftIds }))
+                      )
+                        toast.success(
+                          `${filteredDraftIds.length} draft${filteredDraftIds.length === 1 ? "" : "s"} published`,
+                        );
+                    }}
+                  >
+                    Publish {filteredDraftIds.length} filtered draft
+                    {filteredDraftIds.length === 1 ? "" : "s"}
+                  </Button>
+                )}
               </div>
               <div className="mb-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_200px_200px]">
                 <div className="relative">

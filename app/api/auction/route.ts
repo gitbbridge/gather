@@ -66,10 +66,12 @@ const input = z.object({
     "duplicate_item",
     "travel_item",
     "publish_item",
+    "publish_drafts",
     "remove_item",
   ]),
   id: z.string().max(100).optional(),
   item: z.string().max(100).optional(),
+  items: z.array(z.string().max(100)).min(1).max(200).optional(),
   packageId: z.string().uuid().optional(),
   amount: z.number().int().positive().max(100000000).optional(),
   key: z.string().uuid(),
@@ -548,6 +550,7 @@ export async function POST(req: Request) {
           "duplicate_item",
           "travel_item",
           "publish_item",
+          "publish_drafts",
           "remove_item",
         ].includes(x.action) &&
         !owner
@@ -774,6 +777,17 @@ export async function POST(req: Request) {
           throw Error("Items with bids or purchases cannot be changed.");
         item.isPublished = !!x.publish;
       }
+      if (x.action === "publish_drafts") {
+        const ids = [...new Set(x.items || [])];
+        const drafts = a.items.filter((candidate) => ids.includes(candidate.id));
+        if (!ids.length || drafts.length !== ids.length)
+          throw Error("One or more draft items could not be found.");
+        if (drafts.some((draft) => draft.isPublished !== false))
+          throw Error("Only draft items can be published in bulk.");
+        if (drafts.some((draft) => draft.bids.length || draft.sold))
+          throw Error("Items with bids or purchases cannot be changed.");
+        for (const draft of drafts) draft.isPublished = true;
+      }
       if (x.action === "remove_item") {
         if (!item) throw Error("Item not found.");
         if (item.bids.length || item.sold)
@@ -795,7 +809,7 @@ export async function POST(req: Request) {
       if (result.meta.changes) {
         if (
           owner &&
-          ["item", "update_item", "duplicate_item", "travel_item", "publish_item", "remove_item"].includes(
+          ["item", "update_item", "duplicate_item", "travel_item", "publish_item", "publish_drafts", "remove_item"].includes(
             x.action,
           ) &&
           row.nonprofit_id
