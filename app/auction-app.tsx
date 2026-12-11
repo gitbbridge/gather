@@ -98,6 +98,12 @@ const initial: Data = {
   demo: true,
   list: [],
 };
+const localDateTime = (timestamp: number) => {
+  const date = new Date(timestamp);
+  return new Date(timestamp - date.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 16);
+};
 export default function AuctionApp({
   auctionId = "",
   bidderMode = false,
@@ -278,6 +284,15 @@ export default function AuctionApp({
       ? "Auction closed"
       : `${Math.floor(t / 86400)}d ${Math.floor((t % 86400) / 3600)}h ${Math.floor((t % 3600) / 60)}m`;
   };
+  const auctionStatus = !now
+    ? "Loading schedule"
+    : now < a.starts
+      ? "Scheduled"
+      : now >= a.ends
+        ? "Closed"
+        : a.paused
+          ? "Bidding paused"
+          : "Open for test bids";
   const items = a.items
     .filter(
       (i) =>
@@ -591,12 +606,14 @@ export default function AuctionApp({
                 <div className="campaign-status">
                   <div className="flex justify-between items-center gap-6 text-sm">
                     <span className="bg-white/10 px-3 py-1.5 rounded-full">
-                      {a.paused ? "Bidding paused" : "Open for test bids"}
+                      {auctionStatus}
                     </span>
                     <Clock size={17} />
                   </div>
                   <p className="text-[27px] font-medium mt-5 tracking-tight">
-                    {countdown(a.ends)}
+                    {now < a.starts
+                      ? `Opens in ${countdown(a.starts).replace(" remaining", "")}`
+                      : countdown(a.ends)}
                   </p>
                   <p className="text-sm text-[#c5dacd] mt-1">
                     Until the auction closes
@@ -1135,10 +1152,21 @@ export default function AuctionApp({
                 onSubmit={async (e) => {
                   e.preventDefault();
                   const f = new FormData(e.currentTarget);
+                  const openAt = String(f.get("openAt"));
+                  const closeAt = String(f.get("closeAt"));
+                  const schedule = {
+                    ...(openAt !== localDateTime(a.starts)
+                      ? { openAt: new Date(openAt).toISOString() }
+                      : {}),
+                    ...(closeAt !== localDateTime(a.ends)
+                      ? { closeAt: new Date(closeAt).toISOString() }
+                      : {}),
+                  };
                   if (
                     await act("settings", {
                       name: f.get("name"),
                       organization: f.get("organization"),
+                      ...schedule,
                     })
                   )
                     toast.success("Settings saved");
@@ -1162,6 +1190,32 @@ export default function AuctionApp({
                     maxLength={100}
                   />
                 </Field>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Auction opens">
+                    <Input
+                      name="openAt"
+                      type="datetime-local"
+                      className="h-12 text-base"
+                      key={`open-${a.starts}`}
+                      defaultValue={localDateTime(a.starts)}
+                      required
+                    />
+                  </Field>
+                  <Field label="Auction closes">
+                    <Input
+                      name="closeAt"
+                      type="datetime-local"
+                      className="h-12 text-base"
+                      key={`close-${a.ends}`}
+                      defaultValue={localDateTime(a.ends)}
+                      required
+                    />
+                  </Field>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Times use your device timezone. Auction timezone: {a.timezone}.
+                  After bidding begins, the closing time may only be extended.
+                </p>
                 <div className="flex items-center justify-between border-t pt-5">
                   <div>
                     <p className="font-medium">Pause bidding</p>
@@ -1333,11 +1387,13 @@ export default function AuctionApp({
                 <Button
                   className="w-full h-11"
                   disabled={
-                    busy || current.sold || now >= current.ends || a.paused
+                    busy || current.sold || now < a.starts || now >= current.ends || a.paused
                   }
                 >
                   {busy
                     ? "Saving…"
+                    : now < a.starts
+                      ? "Auction has not opened"
                     : current.sold
                       ? "Item reserved"
                       : !data.user || (!data.owner && !data.registered)
@@ -1349,7 +1405,7 @@ export default function AuctionApp({
                 <Button
                   variant="outline"
                   className="w-full mt-3"
-                  disabled={busy || now >= current.ends || a.paused}
+                  disabled={busy || now < a.starts || now >= current.ends || a.paused}
                   onClick={async () => {
                     if (await act("buy", { item: current.id })) {
                       toast.success(

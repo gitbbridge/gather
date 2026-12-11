@@ -558,6 +558,8 @@ export async function POST(req: Request) {
         return json({ error: "Only the organizer can do this." }, 403);
       if (["bid", "buy", "donate"].includes(x.action) && a.paused)
         return json({ error: "The organizer has paused this auction." }, 409);
+      if (["bid", "buy", "donate"].includes(x.action) && now < a.starts)
+        return json({ error: "This auction is not open yet." }, 409);
       if (["bid", "buy", "watch"].includes(x.action) && !item)
         return json({ error: "Item not found." }, 404);
       if (x.action === "bid") {
@@ -608,6 +610,26 @@ export async function POST(req: Request) {
         if (x.name) a.name = x.name;
         if (x.organization) a.organization = x.organization;
         if (x.paused !== undefined) a.paused = x.paused;
+        if (x.openAt || x.closeAt) {
+          const starts = x.openAt ? Date.parse(x.openAt) : a.starts;
+          const ends = x.closeAt ? Date.parse(x.closeAt) : a.ends;
+          if (ends <= starts)
+            throw Error("The auction closing time must be after its opening time.");
+          const hasBiddingActivity = a.items.some((candidate) => candidate.bids.length || candidate.sold);
+          if (hasBiddingActivity && starts !== a.starts)
+            throw Error("The opening time cannot change after bidding begins.");
+          const latestItemEnd = Math.max(
+            a.ends,
+            ...a.items.filter((candidate) => !candidate.sold).map((candidate) => candidate.ends),
+          );
+          if (hasBiddingActivity && ends < latestItemEnd)
+            throw Error("The closing time can only be extended after bidding begins.");
+          a.starts = starts;
+          a.ends = ends;
+          for (const candidate of a.items) {
+            if (!candidate.sold) candidate.ends = ends;
+          }
+        }
       }
       if (x.action === "item") {
         if (

@@ -92,3 +92,16 @@ test('organizers can publish filtered drafts in one reviewed batch', async () =>
   assert.match(route, /Only draft items can be published in bulk/);
   assert.match(route, /for \(const draft of drafts\) draft\.isPublished = true/);
 });
+
+test('auction scheduling is editable and enforced before bidding opens', async () => {
+  const client = await read('app/auction-app.tsx');
+  const route = await read('app/api/auction/route.ts');
+  assert.match(client, /name="openAt"/);
+  assert.match(client, /name="closeAt"/);
+  assert.match(client, /After bidding begins, the closing time may only be extended/);
+  assert.match(client, /now < a\.starts \|\| now >= current\.ends/);
+  assert.match(client, /Auction has not opened/);
+  assert.match(route, /This auction is not open yet/);
+  assert.match(route, /The opening time cannot change after bidding begins/);
+  assert.match(route, /The closing time can only be extended after bidding begins/);
+});
