@@ -42,14 +42,14 @@ export default function MessagesClient({
   const organization = params.organization || "",
     [data, setData] = useState<Payload | null>(null),
     [selected, setSelected] = useState(params.conversation || ""),
-    [body, setBody] = useState(""),
+    [body, setBody] = useState(params.body || ""),
     [search, setSearch] = useState(""),
     [busy, setBusy] = useState(false),
     [compose, setCompose] = useState(Boolean(params.auction) && !organization),
-    [composeAnnouncement, setComposeAnnouncement] = useState(false),
-    [announcementTitle, setAnnouncementTitle] = useState(""),
+    [composeAnnouncement, setComposeAnnouncement] = useState(Boolean(params.announcement) && Boolean(organization) && Boolean(params.auction)),
+    [announcementTitle, setAnnouncementTitle] = useState(params.title || ""),
     [announcementAudience, setAnnouncementAudience] =
-      useState("all_registered");
+      useState(params.audience === "unpaid_winners" ? "unpaid_winners" : "all_registered");
   const load = useCallback(async () => {
     const response = await fetch(
       `/api/messages${organization ? `?organization=${encodeURIComponent(organization)}` : ""}`,

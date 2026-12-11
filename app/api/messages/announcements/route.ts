@@ -129,7 +129,7 @@ export async function POST(request: Request) {
           announcementBody: input.body,
           auctionName: access.auction.name,
           organizationName: access.nonprofit.name,
-          auctionUrl: `${(process.env.APP_URL || "https://gatherforgood.bid").replace(/\/$/, "")}/?auction=${input.auctionId}`,
+          auctionUrl: `${(process.env.APP_URL || "https://gatherforgood.bid").replace(/\/$/, "")}${input.audience === "unpaid_winners" ? "/my-wins" : `/?auction=${input.auctionId}`}`,
         },
       });
       await client
