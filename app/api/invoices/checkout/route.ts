@@ -36,6 +36,7 @@ export async function POST(request: Request) {
     if (!auction?.organization_id) return json({ error: 'The nonprofit payment account is unavailable.' }, 409);
     const connected = await paymentAccount(auction.organization_id);
     if (!connected || connected.status !== 'ready') return json({ error: 'The nonprofit must finish Stripe setup before winners can pay.' }, 409);
+    const origin = new URL(request.url).origin;
 
     const gatherSupportCents = parsed.data.gatherSupportCents;
     if (invoice.stripe_checkout_session_id && Number(invoice.optional_gather_support_cents || 0) === gatherSupportCents) {

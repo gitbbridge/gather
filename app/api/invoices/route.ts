@@ -10,7 +10,7 @@ export async function GET() {
     const user = await getAppUser();
     if (!user) return json({ error: 'Sign in to view your wins.' }, 401);
     const { data, error } = await createSupabaseAdminClient().from('winner_invoices').select(`
-      id,status,currency,hammer_subtotal_cents,optional_gather_support_cents,total_due_cents,due_at,paid_at,created_at,
+      id,status,last_payment_status,last_payment_error,stripe_checkout_session_id,currency,hammer_subtotal_cents,optional_gather_support_cents,total_due_cents,due_at,paid_at,created_at,
       auctions(name,organization_id),
       winner_invoice_items(id,hammer_price_cents,bidder_fee_cents,
         auction_items(title,source,travel_package_snapshot),
@@ -23,6 +23,9 @@ export async function GET() {
       return {
         id: invoice.id,
         status: invoice.status,
+        lastPaymentStatus: invoice.last_payment_status,
+        lastPaymentError: invoice.last_payment_error,
+        checkoutSessionId: invoice.stripe_checkout_session_id,
         currency: invoice.currency,
         auctionName: auction?.name || 'Auction',
         hammerSubtotalCents: invoice.hammer_subtotal_cents,
