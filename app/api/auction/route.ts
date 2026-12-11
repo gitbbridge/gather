@@ -63,6 +63,7 @@ const input = z.object({
     "settings",
     "item",
     "update_item",
+    "duplicate_item",
     "travel_item",
     "publish_item",
     "remove_item",
@@ -544,6 +545,7 @@ export async function POST(req: Request) {
           "settings",
           "item",
           "update_item",
+          "duplicate_item",
           "travel_item",
           "publish_item",
           "remove_item",
@@ -673,6 +675,25 @@ export async function POST(req: Request) {
           item.price = x.start;
         }
       }
+      if (x.action === "duplicate_item") {
+        if (!item) throw Error("Item not found.");
+        if (item.source === "give-holidays")
+          throw Error("Give Holidays packages must be added from the package catalog.");
+        if (a.items.length >= 200)
+          throw Error("The test workspace supports 200 items.");
+        const title = `${item.title} copy`.slice(0, 100);
+        a.items.push({
+          ...item,
+          id: crypto.randomUUID(),
+          title,
+          price: item.start,
+          leader: "",
+          bids: [],
+          sold: false,
+          ends: a.ends,
+          isPublished: false,
+        });
+      }
       if (x.action === "travel_item") {
         if (!x.packageId || !x.start || !x.increment)
           throw Error("Choose a package, starting bid, and bid increment.");
@@ -773,7 +794,7 @@ export async function POST(req: Request) {
       if (result.meta.changes) {
         if (
           owner &&
-          ["item", "update_item", "travel_item", "publish_item", "remove_item"].includes(
+          ["item", "update_item", "duplicate_item", "travel_item", "publish_item", "remove_item"].includes(
             x.action,
           ) &&
           row.nonprofit_id

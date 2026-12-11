@@ -207,9 +207,10 @@ export default function AuctionApp({
       return false;
     }
     if (!data.user) {
-      window.location.href =
+      window.location.assign(
         "/signin-with-chatgpt?return_to=" +
-        encodeURIComponent(window.location.pathname + window.location.search);
+          encodeURIComponent(window.location.pathname + window.location.search),
+      );
       return false;
     }
     if (data.demo && action !== "create") {
@@ -959,18 +960,34 @@ export default function AuctionApp({
                                 ? "Closed"
                                 : "Open"}
                         </TableCell>
-                        <TableCell className="pr-5 text-right">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            className="min-h-11 px-4 text-base"
-                            onClick={() => {
-                              setEditingItem(i);
-                              setModal("edit-item");
-                            }}
-                          >
-                            Edit item
-                          </Button>
+                        <TableCell className="pr-5">
+                          <div className="flex justify-end gap-2">
+                            {i.source !== "give-holidays" && (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                className="min-h-11 px-4 text-base"
+                                disabled={busy}
+                                onClick={async () => {
+                                  if (await act("duplicate_item", { item: i.id }))
+                                    toast.success("Draft copy created");
+                                }}
+                              >
+                                Duplicate
+                              </Button>
+                            )}
+                            <Button
+                              type="button"
+                              variant="outline"
+                              className="min-h-11 px-4 text-base"
+                              onClick={() => {
+                                setEditingItem(i);
+                                setModal("edit-item");
+                              }}
+                            >
+                              Edit item
+                            </Button>
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}

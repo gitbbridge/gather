@@ -35,3 +35,13 @@ test('dashboard item count has correct singular grammar', async () => {
   const dashboard = await read('components/tailwind-ui/admin-dashboard.tsx');
   assert.match(dashboard, /auction\.items === 1 \? "" : "s"/);
 });
+
+test('organizers can duplicate custom items into safe drafts', async () => {
+  const client = await read('app/auction-app.tsx');
+  const route = await read('app/api/auction/route.ts');
+  assert.match(client, /act\("duplicate_item", \{ item: i\.id \}\)/);
+  assert.match(client, /Draft copy created/);
+  assert.match(route, /if \(x\.action === "duplicate_item"\)/);
+  assert.match(route, /isPublished: false/);
+  assert.match(route, /Give Holidays packages must be added from the package catalog/);
+});
