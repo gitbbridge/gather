@@ -115,3 +115,14 @@ test('last-minute bidding rules are configurable and remain consistent after bid
   assert.match(route, /if \(item!\.ends > a\.ends\) a\.ends = item!\.ends/);
   assert.match(route, /Bid extension rules cannot change after bidding begins/);
 });
+
+test('outbid bidders receive platform alerts and transactional email', async () => {
+  const client = await read('app/auction-app.tsx');
+  const route = await read('app/api/auction/route.ts');
+  assert.match(route, /templateId: "outbid"/);
+  assert.match(route, /You have been outbid on \$\{item!\.title\}/);
+  assert.match(route, /outbidUserId = uid/);
+  assert.match(client, /toast\.warning\(notification\.message\)/);
+  assert.match(client, /unreadNotifications/);
+  assert.match(client, /registered email\. SMS alerts are not connected yet/);
+});

@@ -198,8 +198,9 @@ async function sendBidEmails(input: {
     "",
   );
   const auctionUrl = `${origin}/n/${nonprofit.slug}/auction/${input.auctionId}`;
-  const jobs = [
-    safelySendTrackedTemplateEmail({
+  const jobs: Promise<unknown>[] = [];
+  if (input.outbidUserId !== input.bidderId)
+    jobs.push(safelySendTrackedTemplateEmail({
       userId: input.bidderId,
       recipientEmail: input.bidderEmail,
       auctionId: input.auctionId,
@@ -212,8 +213,7 @@ async function sendBidEmails(input: {
         closesAt: dateTime(input.item.ends),
         myBidsUrl: `${auctionUrl}?view=my-bids`,
       },
-    }),
-  ];
+    }));
   if (input.outbidUserId) {
     const registration = await db()
       .prepare(
@@ -575,6 +575,8 @@ export async function POST(req: Request) {
             at: now,
           });
         }
+        if (item!.leader !== uid)
+          outbidUserId = uid;
         if (item!.leader !== uid)
           a.notifications.push({
             user: uid,

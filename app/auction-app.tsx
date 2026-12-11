@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import {
   Heart,
   Search,
@@ -122,6 +122,7 @@ export default function AuctionApp({
     [manageSearch, setManageSearch] = useState(""),
     [manageStatus, setManageStatus] = useState("all"),
     [manageSort, setManageSort] = useState("catalog"),
+    [unreadNotifications, setUnreadNotifications] = useState(0),
     [sort, setSort] = useState("featured"),
     [selected, setSelected] = useState<Item | null>(null),
     [previewingItem, setPreviewingItem] = useState(false),
@@ -132,6 +133,7 @@ export default function AuctionApp({
     [sponsorData, setSponsorData] = useState<PublicSponsorData | null>(null),
     [now, setNow] = useState(0),
     [id, setId] = useState("");
+  const lastNotificationAt = useRef<number | null>(null);
   const load = useCallback(async (auctionId?: string) => {
     try {
       const r = await fetch(
@@ -171,6 +173,22 @@ export default function AuctionApp({
     };
   }, [id, load]);
   const a = data.state;
+  useEffect(() => {
+    if (loading) return;
+    const newest = Math.max(0, ...a.notifications.map((notification) => notification.at));
+    if (lastNotificationAt.current === null) {
+      lastNotificationAt.current = newest;
+      return;
+    }
+    const fresh = a.notifications.filter(
+      (notification) => notification.at > (lastNotificationAt.current || 0),
+    );
+    if (fresh.length) {
+      setUnreadNotifications((count) => count + fresh.length);
+      for (const notification of fresh.reverse()) toast.warning(notification.message);
+      lastNotificationAt.current = newest;
+    }
+  }, [a.notifications, loading]);
   useEffect(() => {
     const itemId = new URLSearchParams(window.location.search).get("item");
     if (!loading && itemId) {
@@ -446,7 +464,10 @@ export default function AuctionApp({
             ] as const).map(([name, Icon]) => (
               <SidebarMenuItem key={name}>
                 <SidebarMenuButton
-                  onClick={() => setView(name)}
+                  onClick={() => {
+                    setView(name);
+                    if (name === "Notifications") setUnreadNotifications(0);
+                  }}
                   isActive={view === name}
                   className="mb-1 h-12 rounded-lg px-3 text-base data-[active=true]:bg-[#e3efe8] data-[active=true]:text-[#175b47]"
                 >
@@ -454,6 +475,11 @@ export default function AuctionApp({
                   <span>{name}</span>
                   {name === "Watchlist" && a.watches.length > 0 && (
                     <span className="ml-auto">{a.watches.length}</span>
+                  )}
+                  {name === "Notifications" && unreadNotifications > 0 && (
+                    <span className="ml-auto rounded-full bg-red-600 px-2 py-0.5 text-xs text-white">
+                      {unreadNotifications}
+                    </span>
                   )}
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -542,11 +568,19 @@ export default function AuctionApp({
               Test auction
             </span>
             <button
-              className="grid size-11 place-items-center rounded-full sm:size-9"
+              className="relative grid size-11 place-items-center rounded-full sm:size-9"
               aria-label="Notifications"
-              onClick={() => setView("Notifications")}
+              onClick={() => {
+                setView("Notifications");
+                setUnreadNotifications(0);
+              }}
             >
               <Bell size={19} />
+              {unreadNotifications > 0 && (
+                <span className="absolute right-1 top-1 grid min-h-4 min-w-4 place-items-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+                  {unreadNotifications}
+                </span>
+              )}
             </button>
             <Button
               onClick={() => setModal("donate")}
@@ -877,8 +911,8 @@ export default function AuctionApp({
                   <Bell className="mx-auto mb-4" />
                   <h2 className="font-semibold">You’re all caught up</h2>
                   <p className="text-muted-foreground mt-2">
-                    Outbid updates appear here. Email and SMS delivery are not
-                    connected.
+                    Outbid updates appear here and are also sent to your
+                    registered email. SMS alerts are not connected yet.
                   </p>
                 </div>
               )}
@@ -1708,8 +1742,9 @@ export default function AuctionApp({
               <p>
                 Bidding and watchlists save to the server after you create an
                 auction. Notifications refresh every 15 seconds. Public
-                registration, payment processing, automated receipts, and
-                email/SMS need production integration.
+                registration, payment processing, and automated receipts need
+                production integration. Transactional auction email is wired;
+                SMS alerts still require phone consent and a delivery provider.
               </p>
               <p>
                 Photos:{" "}
