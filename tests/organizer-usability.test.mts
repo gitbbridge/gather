@@ -105,3 +105,13 @@ test('auction scheduling is editable and enforced before bidding opens', async (
   assert.match(route, /The opening time cannot change after bidding begins/);
   assert.match(route, /The closing time can only be extended after bidding begins/);
 });
+
+test('last-minute bidding rules are configurable and remain consistent after bids', async () => {
+  const client = await read('app/auction-app.tsx');
+  const route = await read('app/api/auction/route.ts');
+  assert.match(client, /name="bidExtensionMinutes"/);
+  assert.match(client, /Use 0 to disable extensions/);
+  assert.match(route, /a\.bidExtensionMinutes \?\? 2/);
+  assert.match(route, /if \(item!\.ends > a\.ends\) a\.ends = item!\.ends/);
+  assert.match(route, /Bid extension rules cannot change after bidding begins/);
+});

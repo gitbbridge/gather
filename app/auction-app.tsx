@@ -1166,6 +1166,7 @@ export default function AuctionApp({
                     await act("settings", {
                       name: f.get("name"),
                       organization: f.get("organization"),
+                      bidExtensionMinutes: Number(f.get("bidExtensionMinutes")),
                       ...schedule,
                     })
                   )
@@ -1216,6 +1217,21 @@ export default function AuctionApp({
                   Times use your device timezone. Auction timezone: {a.timezone}.
                   After bidding begins, the closing time may only be extended.
                 </p>
+                <Field label="Last-minute bid extension (minutes)">
+                  <Input
+                    name="bidExtensionMinutes"
+                    type="number"
+                    className="h-12 text-base"
+                    min="0"
+                    max="10"
+                    step="1"
+                    defaultValue={a.bidExtensionMinutes}
+                    required
+                  />
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    A bid inside this window extends that item by the same amount. Use 0 to disable extensions.
+                  </p>
+                </Field>
                 <div className="flex items-center justify-between border-t pt-5">
                   <div>
                     <p className="font-medium">Pause bidding</p>
@@ -1382,7 +1398,9 @@ export default function AuctionApp({
                 </Field>
                 <p className="text-xs text-muted-foreground mt-2 mb-4">
                   We bid only as much as needed, up to your maximum. Earlier
-                  bids win ties. Last-minute bids extend closing by two minutes.
+                  bids win ties. {a.bidExtensionMinutes > 0
+                    ? `Bids in the final ${a.bidExtensionMinutes} minute${a.bidExtensionMinutes === 1 ? "" : "s"} extend the item by the same amount.`
+                    : "This auction does not use last-minute bid extensions."}
                 </p>
                 <Button
                   className="w-full h-11"

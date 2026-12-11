@@ -89,6 +89,7 @@ const input = z.object({
   brandBannerUrl: imageUrl.optional(),
   brandColor: z.enum(["#175b47", "#264d7e", "#763e62", "#8b431e", "#5b4b8a"]).optional(),
   paused: z.boolean().optional(),
+  bidExtensionMinutes: z.number().int().min(0).max(10).optional(),
   eventType: z.enum(["online_silent", "live", "hybrid"]).optional(),
   eventDescription: z.string().trim().max(1000).optional(),
   timezone: z.string().trim().min(3).max(80).optional(),
@@ -564,7 +565,8 @@ export async function POST(req: Request) {
         return json({ error: "Item not found." }, 404);
       if (x.action === "bid") {
         const previous = item!.leader;
-        bid(item!, uid, x.amount || 0, now);
+        bid(item!, uid, x.amount || 0, now, a.bidExtensionMinutes ?? 2);
+        if (item!.ends > a.ends) a.ends = item!.ends;
         if (previous && previous !== item!.leader) {
           outbidUserId = previous;
           a.notifications.push({
@@ -610,6 +612,13 @@ export async function POST(req: Request) {
         if (x.name) a.name = x.name;
         if (x.organization) a.organization = x.organization;
         if (x.paused !== undefined) a.paused = x.paused;
+        if (x.bidExtensionMinutes !== undefined) {
+          const currentExtension = a.bidExtensionMinutes ?? 2;
+          const hasBiddingActivity = a.items.some((candidate) => candidate.bids.length || candidate.sold);
+          if (hasBiddingActivity && x.bidExtensionMinutes !== currentExtension)
+            throw Error("Bid extension rules cannot change after bidding begins.");
+          a.bidExtensionMinutes = x.bidExtensionMinutes;
+        }
         if (x.openAt || x.closeAt) {
           const starts = x.openAt ? Date.parse(x.openAt) : a.starts;
           const ends = x.closeAt ? Date.parse(x.closeAt) : a.ends;
