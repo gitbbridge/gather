@@ -25,7 +25,10 @@ test('organizers get a dedicated item editing path', async () => {
   assert.match(client, />\s*Edit item\s*</);
   assert.match(client, /act\(editingItem \? "update_item" : "item"/);
   assert.match(route, /if \(x\.action === "update_item"\)/);
-  assert.match(route, /The starting bid cannot change after bidding begins/);
+  assert.match(route, /Pricing and tax settings cannot change after bidding begins/);
+  assert.match(client, /Visible to bidders/);
+  assert.match(client, /Charge sales tax/);
+  assert.match(client, /Remove item/);
 });
 
 test('dashboard item count has correct singular grammar', async () => {

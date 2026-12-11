@@ -21,7 +21,11 @@ import { canCreateOrganization } from "@/lib/auth-destination";
 import { rateLimitResponse, trustedMutationOrigin } from "@/lib/security/rate-limit";
 import { defaultHomepage } from "@/lib/homepage";
 export const dynamic = "force-dynamic";
-const imageUrl = z.union([z.literal(""), z.string().url().refine(value => value.startsWith("https://"), "Use an HTTPS image URL.")]);
+const imageUrl = z.union([
+  z.literal(""),
+  z.string().regex(/^\/[A-Za-z0-9/_-]+\.(?:gif|jpe?g|png|webp)$/i, "Use an HTTPS image URL or a valid local image path."),
+  z.string().url().refine(value => value.startsWith("https://"), "Use an HTTPS image URL."),
+]);
 const starterItem = z.object({
   title: z.string().trim().min(1).max(100),
   value: z.number().int().min(0).max(100000000),
@@ -105,10 +109,14 @@ const input = z.object({
     .optional(),
   description: z.string().trim().min(10).max(2000).optional(),
   donor: z.string().trim().min(2).max(100).optional(),
+  image: imageUrl.optional(),
   donorCredit: z.string().trim().max(150).optional(),
   eventNote: z.string().trim().max(500).optional(),
   start: z.number().int().min(100).max(100000000).optional(),
   increment: z.number().int().min(100).max(1000000).optional(),
+  buyNow: z.number().int().min(0).max(100000000).optional(),
+  taxable: z.boolean().optional(),
+  taxRateBps: z.number().int().min(0).max(2500).optional(),
   enableBuyNow: z.boolean().optional(),
   publish: z.boolean().optional(),
   value: z.number().int().min(100).max(100000000).optional(),
@@ -616,14 +624,17 @@ export async function POST(req: Request) {
           category: x.category,
           start: x.start,
           value: x.value,
-          increment: 500,
-          buyNow: 0,
+          increment: x.increment || 500,
+          buyNow: x.buyNow || 0,
           price: x.start,
-          image: "",
+          image: x.image || "",
           leader: "",
           bids: [],
           sold: false,
           ends: a.ends,
+          isPublished: x.publish !== false,
+          taxable: !!x.taxable,
+          taxRateBps: x.taxable ? x.taxRateBps || 0 : 0,
         });
       }
       if (x.action === "update_item") {
@@ -637,15 +648,28 @@ export async function POST(req: Request) {
           !x.category
         )
           throw Error("Complete every item field.");
-        if ((item.bids.length || item.sold) && x.start !== item.start)
-          throw Error("The starting bid cannot change after bidding begins.");
+        if (
+          (item.bids.length || item.sold) &&
+          (x.start !== item.start ||
+            (x.increment ?? item.increment) !== item.increment ||
+            (x.buyNow ?? item.buyNow) !== item.buyNow ||
+            !!x.taxable !== !!item.taxable ||
+            (x.taxRateBps ?? 0) !== (item.taxRateBps ?? 0))
+        )
+          throw Error("Pricing and tax settings cannot change after bidding begins.");
         item.title = x.title;
         item.description = x.description;
         item.donor = x.donor;
         item.category = x.category;
         item.value = x.value;
+        item.image = x.image || "";
+        item.isPublished = x.publish !== false;
+        item.taxable = !!x.taxable;
+        item.taxRateBps = x.taxable ? x.taxRateBps || 0 : 0;
         if (!item.bids.length && !item.sold) {
           item.start = x.start;
+          item.increment = x.increment || 500;
+          item.buyNow = x.buyNow || 0;
           item.price = x.start;
         }
       }

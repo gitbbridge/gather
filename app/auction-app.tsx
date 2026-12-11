@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   Package,
   ChevronRight,
+  Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -950,6 +951,8 @@ export default function AuctionApp({
                         <TableCell>
                           {i.sold
                             ? "Reserved"
+                            : i.isPublished === false
+                              ? "Draft"
                             : a.paused
                               ? "Paused"
                               : now >= i.ends
@@ -1356,8 +1359,14 @@ export default function AuctionApp({
                     donor: f.get("donor"),
                     description: f.get("description"),
                     category: f.get("category"),
+                    image: f.get("image"),
                     start: Math.round(Number(f.get("start")) * 100),
+                    increment: Math.round(Number(f.get("increment")) * 100),
+                    buyNow: Math.round(Number(f.get("buyNow") || 0) * 100),
                     value: Math.round(Number(f.get("value")) * 100),
+                    taxable: f.get("taxable") === "yes",
+                    taxRateBps: Math.round(Number(f.get("taxRate") || 0) * 100),
+                    publish: f.get("publish") === "yes",
                   })
                 ) {
                   setModal("");
@@ -1396,17 +1405,57 @@ export default function AuctionApp({
                   maxLength={2000}
                 />
               </Field>
-              <div className="grid grid-cols-2 gap-4">
+              <Field label="Item image URL (optional)">
+                <Input name="image" className="h-12 text-base" defaultValue={editingItem?.image || ""} type="text" inputMode="url" placeholder="https://…" />
+              </Field>
+              <div className="grid gap-4 sm:grid-cols-3">
                 <Field label="Starting bid (USD)">
                   <Input name="start" className="h-12 text-base" defaultValue={editingItem ? editingItem.start / 100 : ""} type="number" min="1" step="1" required />
+                </Field>
+                <Field label="Bid increment (USD)">
+                  <Input name="increment" className="h-12 text-base" defaultValue={editingItem ? editingItem.increment / 100 : "5"} type="number" min="1" step="1" required />
                 </Field>
                 <Field label="Estimated value (USD)">
                   <Input name="value" className="h-12 text-base" defaultValue={editingItem ? editingItem.value / 100 : ""} type="number" min="1" step="1" required />
                 </Field>
               </div>
+              <Field label="Buy Now price (optional)">
+                <Input name="buyNow" className="h-12 text-base" defaultValue={editingItem?.buyNow ? editingItem.buyNow / 100 : ""} type="number" min="0" step="1" />
+              </Field>
+              <div className="grid gap-3 rounded-xl border bg-[#f8faf9] p-4 sm:grid-cols-2">
+                <label className="flex min-h-12 items-center gap-3 text-base font-medium">
+                  <input name="publish" value="yes" type="checkbox" defaultChecked={editingItem?.isPublished !== false} className="size-5 accent-[#175b47]" />
+                  Visible to bidders
+                </label>
+                <label className="flex min-h-12 items-center gap-3 text-base font-medium">
+                  <input name="taxable" value="yes" type="checkbox" defaultChecked={!!editingItem?.taxable} className="size-5 accent-[#175b47]" />
+                  Charge sales tax
+                </label>
+                <Field label="Tax rate (%)">
+                  <Input name="taxRate" className="h-12 bg-white text-base" defaultValue={editingItem?.taxRateBps ? editingItem.taxRateBps / 100 : ""} type="number" min="0" max="25" step="0.01" placeholder="0" />
+                </Field>
+              </div>
               <Button className="h-12 w-full text-base" disabled={busy}>
                 {editingItem ? "Save item changes" : "Add item"}
               </Button>
+              {editingItem && !editingItem.bidCount && !editingItem.sold && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-12 w-full border-red-200 text-base text-red-700 hover:bg-red-50 hover:text-red-800"
+                  disabled={busy}
+                  onClick={async () => {
+                    if (!window.confirm(`Remove “${editingItem.title}”? This cannot be undone.`)) return;
+                    if (await act("remove_item", { item: editingItem.id })) {
+                      setModal("");
+                      setEditingItem(null);
+                      toast.success("Item removed");
+                    }
+                  }}
+                >
+                  <Trash2 size={18} /> Remove item
+                </Button>
+              )}
             </form>
           ) : modal === "account" ? (
             <div>
