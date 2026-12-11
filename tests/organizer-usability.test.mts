@@ -73,3 +73,12 @@ test('organizers can preview bidder-facing item details without bidding', async 
   assert.match(client, /!previewingItem && <form/);
   assert.match(client, /Draft item · not visible to bidders/);
 });
+
+test('organizers can sort the item catalog for common event tasks', async () => {
+  const client = await read('app/auction-app.tsx');
+  assert.match(client, /aria-label="Sort auction items"/);
+  assert.match(client, /manageSort === "title"/);
+  assert.match(client, /manageSort === "value"/);
+  assert.match(client, /manageSort === "bids"/);
+  assert.match(client, /manageSort === "closing"/);
+});

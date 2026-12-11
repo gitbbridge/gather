@@ -115,6 +115,7 @@ export default function AuctionApp({
     [search, setSearch] = useState(""),
     [manageSearch, setManageSearch] = useState(""),
     [manageStatus, setManageStatus] = useState("all"),
+    [manageSort, setManageSort] = useState("catalog"),
     [sort, setSort] = useState("featured"),
     [selected, setSelected] = useState<Item | null>(null),
     [previewingItem, setPreviewingItem] = useState(false),
@@ -294,23 +295,35 @@ export default function AuctionApp({
             ? x.ends - y.ends
             : 0,
     );
-  const managedItems = a.items.filter((item) => {
-    const query = manageSearch.trim().toLowerCase();
-    const matchesSearch =
-      !query ||
-      `${item.title} ${item.donor} ${item.category}`.toLowerCase().includes(query);
-    const matchesStatus =
-      manageStatus === "all" ||
-      (manageStatus === "draft" && item.isPublished === false) ||
-      (manageStatus === "open" &&
-        item.isPublished !== false &&
-        !item.sold &&
-        now < item.ends) ||
-      (manageStatus === "bids" && item.bidCount > 0) ||
-      (manageStatus === "sold" && item.sold) ||
-      (manageStatus === "closed" && !item.sold && now >= item.ends);
-    return matchesSearch && matchesStatus;
-  });
+  const managedItems = a.items
+    .filter((item) => {
+      const query = manageSearch.trim().toLowerCase();
+      const matchesSearch =
+        !query ||
+        `${item.title} ${item.donor} ${item.category}`.toLowerCase().includes(query);
+      const matchesStatus =
+        manageStatus === "all" ||
+        (manageStatus === "draft" && item.isPublished === false) ||
+        (manageStatus === "open" &&
+          item.isPublished !== false &&
+          !item.sold &&
+          now < item.ends) ||
+        (manageStatus === "bids" && item.bidCount > 0) ||
+        (manageStatus === "sold" && item.sold) ||
+        (manageStatus === "closed" && !item.sold && now >= item.ends);
+      return matchesSearch && matchesStatus;
+    })
+    .sort((left, right) =>
+      manageSort === "title"
+        ? left.title.localeCompare(right.title)
+        : manageSort === "value"
+          ? right.value - left.value
+          : manageSort === "bids"
+            ? right.bidCount - left.bidCount
+            : manageSort === "closing"
+              ? left.ends - right.ends
+              : 0,
+    );
   const current = selected
     ? a.items.find((i) => i.id === selected.id) || selected
     : null;
@@ -947,7 +960,7 @@ export default function AuctionApp({
                   Export CSV
                 </Button>
               </div>
-              <div className="mb-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px]">
+              <div className="mb-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_200px_200px]">
                 <div className="relative">
                   <Search
                     size={18}
@@ -972,6 +985,18 @@ export default function AuctionApp({
                     <SelectItem value="bids">With bids</SelectItem>
                     <SelectItem value="sold">Reserved</SelectItem>
                     <SelectItem value="closed">Closed</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Select value={manageSort} onValueChange={setManageSort}>
+                  <SelectTrigger className="h-12 text-base" aria-label="Sort auction items">
+                    <SelectValue placeholder="Catalog order" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="catalog">Catalog order</SelectItem>
+                    <SelectItem value="title">Title A–Z</SelectItem>
+                    <SelectItem value="value">Highest value</SelectItem>
+                    <SelectItem value="bids">Most bids</SelectItem>
+                    <SelectItem value="closing">Closing soon</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
