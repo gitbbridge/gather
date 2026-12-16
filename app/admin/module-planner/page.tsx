@@ -15,7 +15,8 @@ export default async function ModulePlannerPage() {
           <LockKeyhole className="text-[#175b47]" />
           <h1 className="mt-5 text-3xl font-semibold tracking-tight text-[#173e32]">Platform admin access required</h1>
           <p className="mt-3 leading-7 text-[#60786c]">The Module Planner contains protected product decisions, approval records, and implementation evidence.</p>
-          <a href="/admin" className="mt-6 inline-flex font-semibold text-[#175b47]">Return to organizer workspace →</a>
+          <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"><strong>Currently signed in as</strong><p className="mt-1 break-all">{user.email}</p><p className="mt-2 leading-6">This exact email must be included in the sandbox <code>PLATFORM_ADMIN_EMAILS</code> setting.</p></div>
+          <div className="mt-6 flex flex-wrap gap-4"><a href="/auth/signout?return_to=%2Fauth%3Freturn_to%3D%252Fadmin%252Fmodule-planner" className="inline-flex font-semibold text-[#175b47]">Sign out and use the admin account →</a><a href="/admin" className="inline-flex font-semibold text-[#60786c]">Organizer workspace</a></div>
         </section>
       </main>
     );

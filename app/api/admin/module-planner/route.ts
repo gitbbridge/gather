@@ -3,7 +3,10 @@ import { z } from "zod";
 import { getAppUser } from "@/lib/auth";
 import {
   calculateProjectProgress,
+  calculateModuleReadiness,
   isPlannerRecordId,
+  MODULE_READINESS_AREAS,
+  MODULE_READINESS_STATUSES,
   MODULE_PRIORITIES,
   MODULE_STATUSES,
   PROGRESS_STAGES,
@@ -34,6 +37,8 @@ const statuses = [...MODULE_STATUSES] as [string, ...string[]];
 const priorities = [...MODULE_PRIORITIES] as [string, ...string[]];
 const risks = [...RISK_LEVELS] as [string, ...string[]];
 const stages = Object.keys(PROGRESS_STAGES) as [ProgressStage, ...ProgressStage[]];
+const readinessAreas = MODULE_READINESS_AREAS.map((area) => area.key) as [string, ...string[]];
+const readinessStatuses = [...MODULE_READINESS_STATUSES] as [string, ...string[]];
 const plannerRecordId = z.string().trim().min(1).max(200).refine(isPlannerRecordId, "Invalid planner record identifier.");
 
 const moduleFields = {
@@ -142,9 +147,10 @@ function buildRecommendations(
 
 async function plannerState() {
   const db = database();
-  const [modules, features, comments, proposals, dependencies, events, goals, tasks, snapshots, issues, githubConnections, githubActivities, codeLinks] = await Promise.all([
+  const [modules, features, readinessRecords, comments, proposals, dependencies, events, goals, tasks, snapshots, issues, githubConnections, githubActivities, codeLinks] = await Promise.all([
     db.prepare(`SELECT id,module_code AS moduleCode,name,description,purpose,functional_requirements AS functionalRequirements,acceptance_criteria AS acceptanceCriteria,status,priority,owner_id AS ownerId,owner_name AS ownerName,target_release AS targetRelease,risk_level AS riskLevel,progress,approval_state AS approvalState,approved_snapshot AS approvedSnapshot,archived_at AS archivedAt,created_by AS createdBy,created_at AS createdAt,updated_at AS updatedAt FROM planner_modules ORDER BY updated_at DESC`).all(),
     db.prepare(`SELECT id,module_id AS moduleId,name,description,functional_specification AS functionalSpecification,acceptance_criteria AS acceptanceCriteria,status,approval_state AS approvalState,archived_at AS archivedAt,created_by AS createdBy,created_at AS createdAt,updated_at AS updatedAt FROM planner_features ORDER BY created_at`).all(),
+    db.prepare(`SELECT module_id AS moduleId,area,status,evidence,remaining_work AS remainingWork,updated_by AS updatedBy,updated_at AS updatedAt FROM planner_module_readiness ORDER BY module_id,area`).all(),
     db.prepare(`SELECT id,module_id AS moduleId,author_id AS authorId,author_name AS authorName,body,edited_at AS editedAt,removed_at AS removedAt,created_at AS createdAt FROM planner_comments ORDER BY created_at`).all(),
     db.prepare(`SELECT id,module_id AS moduleId,feature_id AS featureId,proposal_type AS proposalType,field_name AS fieldName,previous_value AS previousValue,proposed_value AS proposedValue,reason,status,created_by AS createdBy,created_by_name AS createdByName,reviewed_by AS reviewedBy,reviewed_by_name AS reviewedByName,reviewed_at AS reviewedAt,created_at AS createdAt FROM planner_change_proposals ORDER BY created_at DESC`).all(),
     db.prepare(`SELECT module_id AS moduleId,depends_on_module_id AS dependsOnModuleId,created_by AS createdBy,created_at AS createdAt FROM planner_dependencies`).all(),
@@ -196,6 +202,7 @@ async function plannerState() {
   return {
     modules: moduleRows,
     features: features.results,
+    readiness: readinessRecords.results,
     comments: comments.results,
     proposals: proposals.results,
     dependencies: dependencies.results,
@@ -390,8 +397,38 @@ export async function POST(request: Request) {
         value.acceptanceCriteria, value.status, value.priority, user.userId, value.ownerName,
         value.targetRelease || null, value.riskLevel, user.userId, now, now,
       ).run();
+      for (const area of MODULE_READINESS_AREAS) {
+        await db.prepare(`INSERT INTO planner_module_readiness (module_id,area,status,evidence,remaining_work,updated_by,updated_at) VALUES (?,?,'Not started','','',?,?)`).bind(
+          id, area.key, user.userId, now,
+        ).run();
+      }
       await audit({ moduleId: id, actorId: user.userId, actorName: user.displayName, action: "module.created", newValue: value });
       return json({ id }, 201);
+    }
+
+    if (action === "readiness.update") {
+      const parsed = z.object({
+        moduleId: plannerRecordId,
+        area: z.enum(readinessAreas),
+        status: z.enum(readinessStatuses),
+        evidence: z.string().trim().max(20_000).default(""),
+        remainingWork: z.string().trim().max(20_000).default(""),
+      }).safeParse(input);
+      if (!parsed.success) return json({ error: "Complete the readiness update." }, 400);
+      const moduleRecord = await db.prepare("SELECT id FROM planner_modules WHERE id=? AND archived_at IS NULL").bind(parsed.data.moduleId).first();
+      if (!moduleRecord) return json({ error: "Module not found." }, 404);
+      if ((parsed.data.status === "Verified" || parsed.data.status === "Not applicable") && !parsed.data.evidence)
+        return json({ error: "Verified and not-applicable areas require evidence." }, 400);
+      const previous = await db.prepare("SELECT * FROM planner_module_readiness WHERE module_id=? AND area=?").bind(parsed.data.moduleId, parsed.data.area).first<Record<string, unknown>>();
+      await db.prepare(`INSERT INTO planner_module_readiness (module_id,area,status,evidence,remaining_work,updated_by,updated_at) VALUES (?,?,?,?,?,?,?)
+        ON CONFLICT(module_id,area) DO UPDATE SET status=excluded.status,evidence=excluded.evidence,remaining_work=excluded.remaining_work,updated_by=excluded.updated_by,updated_at=excluded.updated_at`).bind(
+          parsed.data.moduleId, parsed.data.area, parsed.data.status, parsed.data.evidence, parsed.data.remainingWork, user.userId, now,
+        ).run();
+      const rows = await db.prepare("SELECT area,status FROM planner_module_readiness WHERE module_id=?").bind(parsed.data.moduleId).all<{ area: string; status: string }>();
+      const progress = calculateModuleReadiness(rows.results);
+      await db.prepare("UPDATE planner_modules SET progress=?,updated_at=? WHERE id=?").bind(progress, now, parsed.data.moduleId).run();
+      await audit({ moduleId: parsed.data.moduleId, actorId: user.userId, actorName: user.displayName, action: "readiness.updated", previousValue: previous, newValue: { ...parsed.data, progress } });
+      return json({ updated: true, progress });
     }
 
     if (action === "module.update") {

@@ -13,6 +13,49 @@ export const APPROVAL_STATES = ["Draft", "Pending", "Approved", "Rejected"] as c
 export const RISK_LEVELS = ["Low", "Medium", "High", "Critical"] as const;
 export const TASK_WEIGHTS = [1, 2, 3, 5, 8] as const;
 
+export const MODULE_READINESS_AREAS = [
+  { key: "screen", label: "Screen", description: "The organizer, bidder, or administrator interface exists and matches the approved workflow." },
+  { key: "database", label: "Database tables", description: "Required tables, constraints, indexes, and forward-only migrations exist." },
+  { key: "api", label: "Server/API logic", description: "Server actions, API routes, validation, and business rules are connected." },
+  { key: "auth", label: "Authentication & permissions", description: "Role, organization, and record-level access are enforced on the server." },
+  { key: "providers", label: "External providers", description: "Required third-party services are integrated, isolated by environment, and replaceable." },
+  { key: "errors", label: "Error handling", description: "Failures are safe, actionable, observable, and understandable to the user." },
+  { key: "mobile", label: "Mobile behavior", description: "The complete workflow is usable at supported mobile sizes and input modes." },
+  { key: "tests", label: "Automated testing", description: "Relevant unit, integration, or browser tests pass with recorded evidence." },
+  { key: "sandbox", label: "Sandbox verification", description: "The real workflow has been exercised in the isolated Gather sandbox." },
+  { key: "production", label: "Production verification", description: "The deployed workflow has been safely verified on the production environment." },
+] as const;
+
+export const MODULE_READINESS_STATUSES = [
+  "Not started",
+  "In progress",
+  "Implemented",
+  "Verified",
+  "Blocked",
+  "Not applicable",
+] as const;
+
+export type ModuleReadinessArea = typeof MODULE_READINESS_AREAS[number]["key"];
+export type ModuleReadinessStatus = typeof MODULE_READINESS_STATUSES[number];
+
+const READINESS_COMPLETION: Record<ModuleReadinessStatus, number> = {
+  "Not started": 0,
+  "In progress": 0.35,
+  Implemented: 0.7,
+  Verified: 1,
+  Blocked: 0,
+  "Not applicable": 1,
+};
+
+export function calculateModuleReadiness(rows: Array<{ area: string; status: string }>) {
+  const byArea = new Map(rows.map((row) => [row.area, row.status]));
+  const total = MODULE_READINESS_AREAS.reduce((sum, area) => {
+    const status = byArea.get(area.key) as ModuleReadinessStatus | undefined;
+    return sum + (status ? READINESS_COMPLETION[status] : 0);
+  }, 0);
+  return Math.round((total / MODULE_READINESS_AREAS.length) * 100);
+}
+
 // Administrator-created records use UUIDs, while forward-only migrations use
 // readable stable IDs such as `module-auction-bidding`. Both are intentional
 // database identifiers and must remain addressable through the planner API.

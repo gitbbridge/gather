@@ -7,7 +7,7 @@ import {
   Plus, RefreshCw, Search, Settings2, ShieldCheck, Sparkles, TestTube2, X, ExternalLink, GitCommitHorizontal, GitPullRequest, Link2, LogOut,
 } from "lucide-react";
 import { toast, Toaster } from "sonner";
-import { implementationBrief, MODULE_PRIORITIES, MODULE_STATUSES, PROGRESS_STAGES, RISK_LEVELS, TASK_WEIGHTS } from "@/lib/module-planner";
+import { implementationBrief, MODULE_PRIORITIES, MODULE_READINESS_AREAS, MODULE_READINESS_STATUSES, MODULE_STATUSES, PROGRESS_STAGES, RISK_LEVELS, TASK_WEIGHTS } from "@/lib/module-planner";
 
 type ModuleRecord = {
   id: string; moduleCode: string; name: string; description: string; purpose: string;
@@ -27,8 +27,9 @@ type SandboxIssue = { id: string; title: string; priority: string; status: strin
 type GithubConnection = { repositoryUrl: string; trackedBranch: string; authMode: string; status: string; latestSha?: string | null; latestMessage?: string | null; latestAuthor?: string | null; latestCommitAt?: number | null; openPullRequests: number; lastSyncedAt?: number | null; lastError?: string | null; rateLimitRemaining?: number | null };
 type GithubActivity = { id: string; eventType: string; sha?: string | null; title: string; author: string; url: string; occurredAt: number; changedFiles: string; pullRequestNumber?: number | null; matchedModuleId?: string | null; matchMethod?: string | null; reviewState: string };
 type CodeLink = { id: string; moduleId: string; linkType: string; label: string; reference: string; url: string; reviewState: string; archivedAt?: number | null };
+type Readiness = { moduleId: string; area: string; status: string; evidence: string; remainingWork: string; updatedBy: string; updatedAt: number };
 type State = {
-  modules: ModuleRecord[]; features: Feature[]; comments: Comment[]; proposals: Proposal[];
+  modules: ModuleRecord[]; features: Feature[]; readiness: Readiness[]; comments: Comment[]; proposals: Proposal[];
   dependencies: Dependency[]; auditEvents: AuditEvent[]; projectGoal: Goal | null; tasks: Task[];
   snapshots: Snapshot[]; sandboxIssues: SandboxIssue[]; githubConnection: GithubConnection | null; githubActivities: GithubActivity[]; codeLinks: CodeLink[];
   metrics: { total: number; inProgress: number; needsReview: number; recentlyUpdated: number };
@@ -48,7 +49,7 @@ type DialogState =
   | null;
 
 const blankState: State = {
-  modules: [], features: [], comments: [], proposals: [], dependencies: [], auditEvents: [], projectGoal: null,
+  modules: [], features: [], readiness: [], comments: [], proposals: [], dependencies: [], auditEvents: [], projectGoal: null,
   tasks: [], snapshots: [], sandboxIssues: [], githubConnection: null, githubActivities: [], codeLinks: [], metrics: { total: 0, inProgress: 0, needsReview: 0, recentlyUpdated: 0 },
   analyzer: { percentage: null, totalPoints: 0, verifiedPoints: 0, configured:false, readiness:{sandbox:null,production:null}, moduleProgress:[], contradictions:[], recommendations:[], blockers:[], outstandingCriticalBugs:0, aiAvailable: false, scoringVersion: "gather-evidence-v1" },
 };
@@ -218,6 +219,7 @@ function ModuleFeed(props: {
               <button onClick={(event) => { event.stopPropagation(); toggleSet(props.expanded, props.setExpanded, module.id); }} className="flex items-center gap-1 text-xs font-semibold text-[#175b47]">{isExpanded ? "Hide details" : `Discussion (${comments.filter((comment) => !comment.removedAt).length})`} <ChevronDown className={isExpanded ? "rotate-180" : ""} size={14} /></button>
             </div>
             {isExpanded && <div className="mt-5 space-y-5 border-t border-[#e2e9e5] pt-5">
+              <ReadinessMatrix module={module} rows={data.readiness.filter((row) => row.moduleId === module.id)} mutate={props.mutate} saving={props.saving} />
                <Specification module={module} features={features} proposals={proposals} mutate={props.mutate} saving={props.saving} setDialog={props.setDialog} />
               <Discussion moduleId={module.id} comments={comments} mutate={props.mutate} saving={props.saving} />
               <button onClick={() => toggleSet(props.audits, props.setAudits, module.id)} className="flex items-center gap-2 text-xs font-semibold text-[#175b47]"><History size={14} /> {auditOpen ? "Hide" : "View"} audit trail ({events.length})</button>
@@ -232,6 +234,31 @@ function ModuleFeed(props: {
       </aside>
     </div>
   </>;
+}
+
+function ReadinessMatrix({ module, rows, mutate, saving }: { module: ModuleRecord; rows: Readiness[]; mutate: (payload: Record<string, unknown>, success: string) => Promise<unknown>; saving: boolean }) {
+  const byArea = new Map(rows.map((row) => [row.area, row]));
+  return <section className="rounded-2xl border border-[#cfded5] bg-[#f8fbf9] p-4 sm:p-5">
+    <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.14em] text-[#668174]">Definition of done</p><h4 className="mt-1 text-lg font-semibold">Module readiness</h4><p className="mt-1 max-w-2xl text-xs leading-5 text-[#657a70]">All ten areas are tracked independently. “Implemented” means code exists; “Verified” requires recorded evidence.</p></div><span className="rounded-full border border-[#cbdcd2] bg-white px-3 py-1.5 text-xs font-bold text-[#175b47]">{module.progress}% evidence-backed</span></div>
+    <div className="mt-4 grid gap-3 lg:grid-cols-2">
+      {MODULE_READINESS_AREAS.map((area, index) => <ReadinessRow key={area.key} index={index + 1} area={area} row={byArea.get(area.key)} moduleId={module.id} mutate={mutate} saving={saving} />)}
+    </div>
+  </section>;
+}
+
+function ReadinessRow({ index, area, row, moduleId, mutate, saving }: { index: number; area: typeof MODULE_READINESS_AREAS[number]; row?: Readiness; moduleId: string; mutate: (payload: Record<string, unknown>, success: string) => Promise<unknown>; saving: boolean }) {
+  const [status, setStatus] = useState(row?.status || "Not started");
+  const [evidence, setEvidence] = useState(row?.evidence || "");
+  const [remainingWork, setRemainingWork] = useState(row?.remainingWork || "");
+  useEffect(() => { setStatus(row?.status || "Not started"); setEvidence(row?.evidence || ""); setRemainingWork(row?.remainingWork || ""); }, [row?.status, row?.evidence, row?.remainingWork]);
+  const dirty = status !== (row?.status || "Not started") || evidence !== (row?.evidence || "") || remainingWork !== (row?.remainingWork || "");
+  return <article className="rounded-xl border border-[#dbe6df] bg-white p-4">
+    <div className="flex items-start gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#e8f2ec] text-xs font-bold text-[#175b47]">{index}</span><div className="min-w-0 flex-1"><strong className="text-sm">{area.label}</strong><p className="mt-1 text-xs leading-5 text-[#6a7f74]">{area.description}</p></div></div>
+    <select value={status} onChange={(event) => setStatus(event.target.value)} className="mt-3 h-9 w-full rounded-lg border border-[#d6e1da] bg-white px-2 text-xs font-semibold">{MODULE_READINESS_STATUSES.map((option) => <option key={option}>{option}</option>)}</select>
+    <textarea value={evidence} onChange={(event) => setEvidence(event.target.value)} rows={2} placeholder="Evidence: files, tests, commit, provider configuration, or verification result" className="mt-2 w-full rounded-lg border border-[#d6e1da] px-3 py-2 text-xs leading-5" />
+    <textarea value={remainingWork} onChange={(event) => setRemainingWork(event.target.value)} rows={2} placeholder="What remains, or why this is blocked" className="mt-2 w-full rounded-lg border border-[#d6e1da] px-3 py-2 text-xs leading-5" />
+    <div className="mt-2 flex items-center justify-between gap-2"><span className="text-[10px] text-[#7b8e84]">{row?.updatedAt ? `Updated ${formatDate(row.updatedAt)}` : "Not assessed"}</span><button disabled={saving || !dirty} onClick={() => mutate({ action: "readiness.update", moduleId, area: area.key, status, evidence, remainingWork }, `${area.label} readiness saved`)} className="rounded-lg bg-[#175b47] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40">Save</button></div>
+  </article>;
 }
 
 function Specification({ module, features, proposals, mutate, saving, setDialog }: { module: ModuleRecord; features: Feature[]; proposals: Proposal[]; mutate: (payload: Record<string, unknown>, success: string) => Promise<unknown>; saving: boolean; setDialog: (dialog: DialogState) => void }) {

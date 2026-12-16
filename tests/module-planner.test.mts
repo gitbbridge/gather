@@ -1,12 +1,33 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  calculateModuleReadiness,
   calculateProjectProgress,
   implementationBrief,
   isPlannerRecordId,
   verifiedTaskCompletion,
   wouldCreateDependencyCycle,
 } from "../lib/module-planner.ts";
+import { readFile } from "node:fs/promises";
+
+test("module readiness counts every definition-of-done area", () => {
+  const result = calculateModuleReadiness([
+    { area: "screen", status: "Verified" },
+    { area: "database", status: "Implemented" },
+    { area: "api", status: "In progress" },
+    { area: "providers", status: "Not applicable" },
+    { area: "tests", status: "Blocked" },
+  ]);
+  assert.equal(result, 31);
+});
+
+test("feature edits send only supported editable fields", async () => {
+  const client = await readFile(new URL("../app/admin/module-planner/module-planner-client.tsx", import.meta.url), "utf8");
+  const route = await readFile(new URL("../app/api/admin/module-planner/route.ts", import.meta.url), "utf8");
+  assert.match(client, /changes: \{[\s\S]*?name: form\.name,\s*description: form\.description,/);
+  assert.doesNotMatch(client, /featureId: selectedFeature\.id, changes: form/);
+  assert.match(route, /functionalSpecification: z\.string\(\)\.trim\(\)\.max\(100_000\)\.optional\(\)/);
+});
 
 test("planner record identifiers support stable migration IDs and UUIDs", () => {
   assert.equal(isPlannerRecordId("module-auction-bidding"), true);

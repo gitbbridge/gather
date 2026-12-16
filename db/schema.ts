@@ -162,6 +162,19 @@ export const plannerFeatures = sqliteTable('planner_features', {
   index('idx_planner_features_approval').on(t.approvalState),
 ]);
 
+export const plannerModuleReadiness = sqliteTable('planner_module_readiness', {
+  moduleId: text('module_id').notNull().references(() => plannerModules.id),
+  area: text('area').notNull(),
+  status: text('status').notNull().default('Not started'),
+  evidence: text('evidence').notNull().default(''),
+  remainingWork: text('remaining_work').notNull().default(''),
+  updatedBy: text('updated_by').notNull().default('system'),
+  updatedAt: integer('updated_at').notNull(),
+}, t => [
+  primaryKey({ columns: [t.moduleId, t.area] }),
+  index('idx_planner_module_readiness_status').on(t.status, t.updatedAt),
+]);
+
 export const plannerComments = sqliteTable('planner_comments', {
   id: text('id').primaryKey(),
   moduleId: text('module_id').notNull().references(() => plannerModules.id),
