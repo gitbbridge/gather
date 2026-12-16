@@ -86,7 +86,7 @@ test('organizers can sort the item catalog for common event tasks', async () => 
 test('organizers can publish filtered drafts in one reviewed batch', async () => {
   const client = await read('app/auction-app.tsx');
   const route = await read('app/api/auction/route.ts');
-  assert.match(client, /act\("publish_drafts", \{ items: filteredDraftIds \}\)/);
+  assert.match(client, /act\("publish_drafts", \{ itemIds: filteredDraftIds \}\)/);
   assert.match(client, /Publish \$\{filteredDraftIds\.length\} filtered draft/);
   assert.match(route, /if \(x\.action === "publish_drafts"\)/);
   assert.match(route, /Only draft items can be published in bulk/);

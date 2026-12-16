@@ -8,7 +8,7 @@ const destination = text(500).refine(value => !value || value.startsWith('/') ||
 const imageUrl = text(1000).refine(value => !value || value.startsWith('/') || /^https:\/\//i.test(value), 'Use an HTTPS image URL or a Gather image path.');
 const focal = z.number().min(0).max(100);
 const common = { id, hidden: z.boolean(), layout: z.enum(['split', 'stacked', 'cards']), alignment: z.enum(['left', 'center']), spacing: z.enum(['compact', 'comfortable', 'generous']) };
-const image = { imageUrl, imageAlt: text(240), focalX: focal, focalY: focal };
+const image = { imageUrl, imageAlt: text(240), imageCredit: text(160).optional(), imageCreditUrl: destination.optional(), focalX: focal, focalY: focal };
 
 const header = z.object({ ...common, type: z.literal('header'), logoUrl: imageUrl, logoAlt: text(240), showNavigation: z.boolean(), buttonLabel: text(40), buttonUrl: destination });
 const hero = z.object({ ...common, ...image, type: z.literal('hero'), eyebrow: text(80), heading: text(160), description: text(1200), primaryLabel: text(40), primaryUrl: destination, secondaryLabel: text(40), secondaryUrl: destination });
@@ -43,7 +43,7 @@ export function createSection(type: SectionType, nonprofit?: NonprofitPublic): H
   const n = nonprofit?.name || 'Our nonprofit';
   switch (type) {
     case 'header': return { ...base(type), logoUrl: '', logoAlt: `${n} logo`, showNavigation: true, buttonLabel: 'Browse auctions', buttonUrl: '#auctions' };
-    case 'hero': return { ...base(type, 'split'), imageUrl: '', imageAlt: '', focalX: 50, focalY: 50, eyebrow: 'Together, we make a difference', heading: nonprofit?.headline || 'Good things happen when we give together.', description: nonprofit?.mission || `Support ${n} and help our community thrive.`, primaryLabel: 'Explore our auctions', primaryUrl: '#auctions', secondaryLabel: '', secondaryUrl: '' };
+    case 'hero': return { ...base(type, 'split'), imageUrl: '', imageAlt: '', imageCredit: '', imageCreditUrl: '', focalX: 50, focalY: 50, eyebrow: 'Together, we make a difference', heading: nonprofit?.headline || 'Good things happen when we give together.', description: nonprofit?.mission || `Support ${n} and help our community thrive.`, primaryLabel: 'Explore our auctions', primaryUrl: '#auctions', secondaryLabel: '', secondaryUrl: '' };
     case 'mission': return { ...base(type, 'split'), imageUrl: '', imageAlt: '', focalX: 50, focalY: 50, heading: 'Our mission', body: nonprofit?.mission || `Tell visitors how ${n} serves the community.` };
     case 'impact': return { ...base(type, 'cards', 'center'), heading: 'Our impact', stats: [{ id: crypto.randomUUID(), value: '100%', label: 'Organizer supplied impact statistic' }] };
     case 'featuredAuctions': return { ...base(type, 'cards'), heading: 'Our auctions', auctionIds: [] };

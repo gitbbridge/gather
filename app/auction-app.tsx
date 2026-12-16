@@ -1023,7 +1023,7 @@ export default function AuctionApp({
                         window.confirm(
                           `Publish ${filteredDraftIds.length} filtered draft${filteredDraftIds.length === 1 ? "" : "s"} to bidders?`,
                         ) &&
-                        (await act("publish_drafts", { items: filteredDraftIds }))
+                        (await act("publish_drafts", { itemIds: filteredDraftIds }))
                       )
                         toast.success(
                           `${filteredDraftIds.length} draft${filteredDraftIds.length === 1 ? "" : "s"} published`,

@@ -71,7 +71,7 @@ const input = z.object({
   ]),
   id: z.string().max(100).optional(),
   item: z.string().max(100).optional(),
-  items: z.array(z.string().max(100)).min(1).max(200).optional(),
+  itemIds: z.array(z.string().max(100)).min(1).max(200).optional(),
   packageId: z.string().uuid().optional(),
   amount: z.number().int().positive().max(100000000).optional(),
   key: z.string().uuid(),
@@ -87,6 +87,9 @@ const input = z.object({
   organizationContactEmail: z.union([z.literal(""), z.string().email().max(200)]).optional(),
   brandLogoUrl: imageUrl.optional(),
   brandBannerUrl: imageUrl.optional(),
+  brandBannerAlt: z.string().trim().max(240).optional(),
+  brandBannerCredit: z.string().trim().max(160).optional(),
+  brandBannerCreditUrl: imageUrl.optional(),
   brandColor: z.enum(["#175b47", "#264d7e", "#763e62", "#8b431e", "#5b4b8a"]).optional(),
   paused: z.boolean().optional(),
   bidExtensionMinutes: z.number().int().min(0).max(10).optional(),
@@ -149,7 +152,7 @@ type ValidationIssue = { field: string; message: string; step: number };
 function validationIssues(error: z.ZodError): ValidationIssue[] {
   const labels: Record<string, string> = {
     organization: "Organization name", nonprofitSlug: "Shareable event link", name: "Event name",
-    organizationContactEmail: "Organization contact email", brandLogoUrl: "Logo image URL", brandBannerUrl: "Banner image URL",
+    organizationContactEmail: "Organization contact email", brandLogoUrl: "Logo image URL", brandBannerUrl: "Banner image URL", brandBannerAlt: "Banner image description", brandBannerCredit: "Banner photo credit", brandBannerCreditUrl: "Banner credit URL",
     eventDescription: "Event description", timezone: "Time zone", eventDate: "Event date", eventTime: "Event time",
     venueName: "Venue name", venueAddress: "Venue address", pickupAddress: "Pickup address",
     pickupInstructions: "Pickup instructions", shippingFeeCents: "Shipping fee", customQuestions: "Custom questions",
@@ -164,7 +167,7 @@ function validationIssues(error: z.ZodError): ValidationIssue[] {
     const label = itemIndex ? `Item ${itemIndex} ${({ title: "name", value: "fair market value", image: "image URL", start: "starting bid", increment: "bid increment", buyNow: "Buy Now price", taxRateBps: "tax rate" } as Record<string, string>)[itemField] || itemField}` : labels[root] || root.replace(/([A-Z])/g, " $1").replace(/^./, letter => letter.toUpperCase());
     let message = `${label}: ${issue.message}`;
     if ((itemField === "start" || itemField === "increment" || root === "value") && issue.code === "too_small") message = `${label} must be at least $1.00.`;
-    else if (root === "brandLogoUrl" || root === "brandBannerUrl" || itemField === "image") message = `${label} must be a complete HTTPS image address.`;
+    else if (root === "brandLogoUrl" || root === "brandBannerUrl" || root === "brandBannerCreditUrl" || itemField === "image") message = `${label} must be a complete HTTPS address.`;
     else if (root === "organizationContactEmail") message = "Enter a valid organization contact email, or leave it blank.";
     else if (root === "nonprofitSlug") message = "The shareable event link must be 3–48 characters using lowercase letters, numbers, and single hyphens.";
     else if (itemField === "title") message = `${label} is required.`;
@@ -407,7 +410,7 @@ export async function POST(req: Request) {
         homepage.theme.primary = accent;
         homepage.sections = homepage.sections.map(section => {
           if (section.type === "header") return { ...section, logoUrl: x.brandLogoUrl || "", logoAlt: x.brandLogoUrl ? `${organization || "Nonprofit"} logo` : "" };
-          if (section.type === "hero") return { ...section, imageUrl: x.brandBannerUrl || "", imageAlt: x.brandBannerUrl ? `${organization || "Nonprofit"} supporters and community` : "" };
+          if (section.type === "hero") return { ...section, imageUrl: x.brandBannerUrl || "", imageAlt: x.brandBannerUrl ? x.brandBannerAlt || `${organization || "Nonprofit"} supporters and community` : "", imageCredit: x.brandBannerCredit || "", imageCreditUrl: x.brandBannerCreditUrl || "" };
           if (section.type === "contact" && x.organizationContactEmail) return { ...section, email: x.organizationContactEmail };
           return section;
         });
@@ -811,7 +814,7 @@ export async function POST(req: Request) {
         item.isPublished = !!x.publish;
       }
       if (x.action === "publish_drafts") {
-        const ids = [...new Set(x.items || [])];
+        const ids = [...new Set(x.itemIds || [])];
         const drafts = a.items.filter((candidate) => ids.includes(candidate.id));
         if (!ids.length || drafts.length !== ids.length)
           throw Error("One or more draft items could not be found.");
