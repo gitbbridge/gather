@@ -12,18 +12,11 @@ CREATE TABLE `planner_module_readiness` (
 --> statement-breakpoint
 CREATE INDEX `idx_planner_module_readiness_status` ON `planner_module_readiness` (`status`,`updated_at`);
 --> statement-breakpoint
+WITH `areas` (`area`) AS (
+	VALUES ('screen'), ('database'), ('api'), ('auth'), ('providers'),
+	       ('errors'), ('mobile'), ('tests'), ('sandbox'), ('production')
+)
 INSERT OR IGNORE INTO `planner_module_readiness` (`module_id`,`area`,`status`,`evidence`,`remaining_work`,`updated_by`,`updated_at`)
 SELECT `planner_modules`.`id`, `areas`.`area`, 'Not started', '', '', 'system', unixepoch() * 1000
 FROM `planner_modules`
-CROSS JOIN (
-	SELECT 'screen' AS `area` UNION ALL
-	SELECT 'database' UNION ALL
-	SELECT 'api' UNION ALL
-	SELECT 'auth' UNION ALL
-	SELECT 'providers' UNION ALL
-	SELECT 'errors' UNION ALL
-	SELECT 'mobile' UNION ALL
-	SELECT 'tests' UNION ALL
-	SELECT 'sandbox' UNION ALL
-	SELECT 'production'
-) AS `areas`;
+CROSS JOIN `areas`;
