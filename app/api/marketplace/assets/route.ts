@@ -1,3 +1,4 @@
+import { publishSupplierImage } from "@/lib/supplier-image-publication";
 import { z } from "zod";
 import { getAppUser } from "@/lib/auth";
 import { isPlatformAdmin } from "@/lib/platform-admin";
@@ -10,12 +11,9 @@ import {
 import {
   hashToken,
   supplierRole,
-  supplierById,
   requireCondition,
   MarketplaceError,
-  auditStatement,
 } from "@/lib/marketplace-store";
-import type { SupplierProfile } from "@/lib/marketplace";
 
 export const dynamic = "force-dynamic";
 const allowed = new Map([
@@ -122,60 +120,13 @@ export async function POST(request: Request) {
       const supplierId = String(
         form.get("supplierId") || asset.supplier_id || "",
       );
-      const role = await supplierRole(user, supplierId);
-      const supplier = await supplierById(supplierId);
-      const profile = supplier
-        ? (JSON.parse(supplier.profile) as SupplierProfile)
-        : null;
-      requireCondition(
-        role &&
-          profile?.publicConsent &&
-          profile.rightsReference &&
-          (role === "admin" ||
-            (profile.selfPublish && profile.publication === "approved")),
-        "Record publication permission and image rights before publishing.",
-        403,
-      );
-      if (asset.supplier_id)
-        requireCondition(
-          asset.supplier_id === supplierId,
-          "Image belongs to another supplier.",
-          403,
-        );
-      else
-        requireCondition(
-          supplier?.application_id &&
-            (await database()
-              .prepare(
-                "SELECT id FROM supplier_applications WHERE id=? AND submission_key=?",
-              )
-              .bind(supplier.application_id, asset.application_key)
-              .first()),
-          "Application image belongs to another supplier.",
-          403,
-        );
-      const client = createSupabaseAdminClient();
-      const { data, error } = await client.storage
-        .from("supplier-private")
-        .download(asset.path);
-      requireCondition(data && !error, "Image unavailable.");
-      const path = `suppliers/${supplierId}/${asset.id}.${allowed.get(asset.mime)}`;
-      const uploaded = await client.storage
-        .from("auction-images")
-        .upload(path, data, { contentType: asset.mime, upsert: true });
-      requireCondition(!uploaded.error, "Unable to publish image.");
-      await auditStatement(user, supplierId, asset.id, "image_published", {
-        path,
-        rightsReference: profile.rightsReference,
-      }).run();
+      const url = await publishSupplierImage(user, supplierId, asset.id);
       return Response.json(
-        {
-          url: client.storage.from("auction-images").getPublicUrl(path).data
-            .publicUrl,
-        },
-        { headers: { "Cache-Control": "no-store" } },
+        { url },
+        { headers: { "Cache-Control": "private, no-store" } },
       );
     }
+
     const file = form.get("file");
     requireCondition(
       file instanceof File &&

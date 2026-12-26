@@ -246,6 +246,7 @@ export const productSchema = z
     description: required,
     collectionId: z.string().max(100).nullable().default(null),
     images: z.array(catalogueImage).max(12),
+    imageNotes: z.record(catalogueImage, z.string().max(240)).optional(),
     imageRights: required,
     type: z.enum(["physical", "digital", "travel", "other"]),
     packageComposition: text.default(""),
@@ -385,6 +386,11 @@ export function publicProduct(
     category: product.category,
     description: product.description,
     images: product.images,
+    imageNotes: Object.fromEntries(
+      Object.entries(product.imageNotes || {}).filter(([url]) =>
+        product.images.includes(url),
+      ),
+    ),
     type: product.type,
     collectionId: product.collectionId,
     packageComposition: product.packageComposition,

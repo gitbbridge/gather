@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import ProductPhotoAssistant from "@/components/marketplace/product-photo-assistant";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   arrangements,
@@ -311,9 +312,10 @@ function productValues(product: CatalogueProduct): Record<string, FormValue> {
 function productFromValues(
   values: Record<string, FormValue>,
   supplierId: string,
+  existing?: CatalogueProduct,
 ): CatalogueProduct {
   return {
-    ...emptyProduct(supplierId),
+    ...(existing || emptyProduct(supplierId)),
     ...values,
     images: lines(values.imagesText),
     blackoutDates: lines(values.blackoutsText),
@@ -1010,7 +1012,7 @@ export default function VendorPortal() {
                 await run("save_product", {
                   id: editing?.id,
                   revision: editing?.revision || 0,
-                  data: productFromValues(values, selectedId),
+                  data: productFromValues(values, selectedId, product),
                 });
                 setShowProduct(false);
                 setEditing(null);
@@ -1038,6 +1040,14 @@ export default function VendorPortal() {
                     />
                   )}
                   <h2 className="text-xl font-semibold">{body.title}</h2>
+                  {body.type === "physical" && (
+                    <ProductPhotoAssistant
+                      supplierId={selectedId}
+                      productId={row.id}
+                      title={body.title}
+                      images={body.images}
+                    />
+                  )}
                   <p className="mt-2">
                     {body.sku} · {label(body.status)} · {row.available}{" "}
                     available

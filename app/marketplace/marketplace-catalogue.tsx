@@ -33,6 +33,7 @@ type Product = {
   category: string;
   description: string;
   images: string[];
+  imageNotes?: Record<string, string>;
   collectionId: string | null;
   auctionType: string;
   packageComposition: string;
@@ -375,6 +376,37 @@ export default function MarketplaceCatalogue({
                           alt={item.title}
                           className="aspect-square w-full rounded-xl object-contain"
                         />
+                      )}
+                      {item.images[0] && item.imageNotes?.[item.images[0]] && (
+                        <p className="mt-2 text-sm text-[#526b5e]">
+                          {item.imageNotes[item.images[0]]}
+                        </p>
+                      )}
+                      {item.images.length > 1 && (
+                        <details className="mt-4">
+                          <summary className="cursor-pointer font-semibold">
+                            More product photographs ({item.images.length - 1})
+                          </summary>
+                          <div className="mt-3 space-y-4">
+                            {item.images.slice(1).map((image, index) => (
+                              <figure key={image}>
+                                <Image
+                                  unoptimized
+                                  width={1200}
+                                  height={1200}
+                                  src={image}
+                                  alt={`${item.title}, additional photograph ${index + 1}`}
+                                  className="w-full rounded-xl object-contain"
+                                />
+                                {item.imageNotes?.[image] && (
+                                  <figcaption className="mt-2 text-sm text-[#526b5e]">
+                                    {item.imageNotes[image]}
+                                  </figcaption>
+                                )}
+                              </figure>
+                            ))}
+                          </div>
+                        </details>
                       )}
                       <p className="mt-5 text-sm font-medium text-[#526b5e]">
                         {item.supplier.name}

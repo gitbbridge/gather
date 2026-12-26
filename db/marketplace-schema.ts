@@ -9,6 +9,46 @@ import {
 } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 
+export const supplierPhotoJobs = sqliteTable(
+  "supplier_photo_jobs",
+  {
+    id: text("id").primaryKey(),
+    supplierId: text("supplier_id")
+      .notNull()
+      .references(() => suppliers.id),
+    sourceId: text("source_id").notNull(),
+    requestKey: text("request_key").notNull(),
+    position: integer("position").notNull(),
+    planHash: text("plan_hash").notNull(),
+    viewId: text("view_id").notNull(),
+    viewTitle: text("view_title").notNull(),
+    source: text("source").notNull(),
+    prompt: text("prompt").notNull(),
+    model: text("model").notNull(),
+    status: text("status").notNull().default("queued"),
+    assetPath: text("asset_path").notNull(),
+    providerRequestId: text("provider_request_id"),
+    usage: text("usage"),
+    createdBy: text("created_by").notNull(),
+    reviewedBy: text("reviewed_by"),
+    reviewedAt: integer("reviewed_at"),
+    publishedUrl: text("published_url"),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (table) => [
+    uniqueIndex("supplier_photo_request_position").on(
+      table.requestKey,
+      table.position,
+    ),
+    index("supplier_photo_source").on(
+      table.supplierId,
+      table.sourceId,
+      table.createdAt,
+    ),
+  ],
+);
+
 export const suppliers = sqliteTable("suppliers", {
   id: text("id").primaryKey(),
   slug: text("slug").notNull().unique(),
