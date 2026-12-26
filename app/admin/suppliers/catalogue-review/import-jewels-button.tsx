@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   marketplaceCommand,
   buttonClass,
@@ -9,6 +9,8 @@ export default function ImportJewelsButton() {
   const [message, setMessage] = useState("");
   const [rates, setRates] = useState<unknown[] | null>(null);
   const [digest, setDigest] = useState("");
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [fileName, setFileName] = useState("");
   return (
     <div>
       <button
@@ -42,15 +44,36 @@ export default function ImportJewelsButton() {
           through the private API and remain subject to nonprofit verification
           and pricing-access approval.
         </p>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            className={buttonClass}
+            disabled={busy}
+            onClick={() => fileInput.current?.click()}
+            aria-controls="private-rates"
+          >
+            Choose File Location
+          </button>
+          <span className="break-all text-sm" aria-live="polite">
+            {fileName || "No file selected"}
+          </span>
+        </div>
         <input
+          ref={fileInput}
           id="private-rates"
           type="file"
           accept="application/json,.json"
-          className="mt-3 max-w-full"
+          className="sr-only"
+          tabIndex={-1}
           disabled={busy}
           onChange={async (event) => {
             const file = event.target.files?.[0];
             if (!file) return;
+            event.target.value = "";
+            setFileName(file.name);
+            setRates(null);
+            setDigest("");
+            setMessage("");
             setBusy(true);
             try {
               if (file.size > 100000)
