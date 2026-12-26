@@ -41,6 +41,7 @@ yarn-error.log*
 # typescript
 next-env.d.ts
 /dist/
+/.supplier-materials/
 /.wrangler/
 # Checkout-local execution profile and tool state; never publish them.
 /.sites-runtime/

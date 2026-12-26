@@ -716,6 +716,8 @@ export async function POST(req: Request) {
       }
       if (x.action === "duplicate_item") {
         if (!item) throw Error("Item not found.");
+        const supplierInventory = await db().prepare('SELECT reservation_id FROM supplier_auction_links WHERE auction_id=? AND item_id=?').bind(x.id, item.id).first();
+        if (supplierInventory) throw Error('Request additional supplier inventory through the marketplace before adding another auction lot.');
         if (item.source === "give-holidays")
           throw Error("Give Holidays packages must be added from the package catalog.");
         if (a.items.length >= 200)
@@ -826,6 +828,8 @@ export async function POST(req: Request) {
       }
       if (x.action === "remove_item") {
         if (!item) throw Error("Item not found.");
+        const supplierInventory = await db().prepare('SELECT reservation_id FROM supplier_auction_links WHERE auction_id=? AND item_id=?').bind(x.id, item.id).first();
+        if (supplierInventory) throw Error('Reconcile or release this supplier reservation before removing its auction inventory.');
         if (item.bids.length || item.sold)
           throw Error("Items can only be removed before bidding starts.");
         a.items = a.items.filter((i) => i.id !== item.id);

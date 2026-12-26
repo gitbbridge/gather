@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers';
 import type Stripe from 'stripe';
 import { verifiedStripeEvent } from '@/lib/stripe';
 import { processStripeEvent } from '@/lib/supabase/stripe-events';
+import { processSupplierStripeEvent } from '@/lib/marketplace-settlement';
 import { assertSafeSandboxEnvironment, isSandboxEnvironment } from '@/lib/staging';
 import {
   WEBHOOK_PROCESSING_LEASE_SECONDS,
@@ -81,7 +82,14 @@ export async function POST(request: Request) {
     if (claim.meta.changes === 0) return json({ received: true, duplicate: true });
 
     try {
-      await processStripeEvent(event);
+      let supplierHandled = false;
+      try {
+        supplierHandled = await processSupplierStripeEvent(event);
+      } catch {
+        // Supplier rates and provider request details must stay out of Worker logs.
+        throw new Error('Supplier payment reconciliation is temporarily unavailable.');
+      }
+      if (!supplierHandled) await processStripeEvent(event);
       await database.prepare(`
         UPDATE stripe_webhook_events
         SET status = 'processed', processed_at = ?, last_error = NULL

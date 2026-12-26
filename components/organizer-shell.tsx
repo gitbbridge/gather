@@ -9,6 +9,7 @@ export function OrganizerShell({ children, auctionId, auctionName, organizationI
     ["Overview", `/admin?auction=${encodeURIComponent(auctionId)}`, LayoutDashboard],
     ["Auction page", `/homepage?nonprofit=${encodeURIComponent(organizationId)}`, LayoutTemplate],
     ["Items", `/?view=Manage%20items&auction=${encodeURIComponent(auctionId)}`, PackageSearch],
+    ["Marketplace", `/marketplace?organization=${encodeURIComponent(organizationId)}`, PackageSearch],
     ["Donor CRM", `/admin/crm?${query}`, Users],
     ["Messages", `/messages?${query}`, MessageSquare],
     ["Email Marketing", `/admin/email-marketing?${query}`, Mail],

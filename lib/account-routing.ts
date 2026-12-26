@@ -1,4 +1,4 @@
-const supporterPaths = ["/n/", "/offers/", "/my-wins", "/messages", "/account"];
+const supporterPaths = ["/n/", "/offers/", "/my-wins", "/messages", "/account", "/vendors", "/marketplace"];
 function safeTarget(value: string) {
   if (!value.startsWith("/") || value.startsWith("//")) return "/";
   try {
