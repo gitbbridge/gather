@@ -33,6 +33,9 @@ function fixture() {
   sqlite.exec(
     readFileSync(resolve(root, "drizzle/0015_illegal_mach_iv.sql"), "utf8"),
   );
+  sqlite.exec(
+    readFileSync(resolve(root, "drizzle/0016_supplier_photo_jobs.sql"), "utf8"),
+  );
   class Prepared {
     constructor(sql, params = []) {
       this.sql = sql;
@@ -77,6 +80,9 @@ function fixture() {
     stripeSession: { status: "open", payment_status: "unpaid" },
     stripeIntent: { latest_charge: null },
     storageUploads: [],
+    blobs: new Map(),
+    providerCalls: [],
+    providerError: false,
     storageError: null,
     emailError: false,
     invitations: [],
@@ -224,11 +230,21 @@ function fixture() {
       },
     },
     storage: {
-      from: () => ({
+      from: (bucket) => ({
         upload: async (...args) => {
           state.storageUploads.push(args);
+          if (!state.storageError)
+            state.blobs.set(`${bucket}/${args[0]}`, new Blob([args[1]]));
           return { error: state.storageError };
         },
+        download: async (path) => ({
+          data: state.blobs.get(`${bucket}/${path}`) || null,
+          error: null,
+        }),
+        createSignedUrl: async (path) => ({
+          data: { signedUrl: `https://storage.example.org/private/${path}` },
+          error: null,
+        }),
         remove: async () => ({ error: null }),
         getPublicUrl: (path) => ({
           data: { publicUrl: `https://storage.example.org/${path}` },
@@ -286,6 +302,28 @@ function fixture() {
       rateLimitResponse: async () => null,
     },
   };
+  const env = {
+    APP_URL: "https://sandbox.example.org",
+    PLATFORM_ADMIN_EMAILS: admin.email,
+    OPENAI_API_KEY: "fixture-only-key",
+  };
+  const providerFetch = async (url, options) => {
+    assert.equal(url, "https://api.openai.com/v1/images/edits");
+    state.providerCalls.push(JSON.parse(options.body));
+    if (state.providerError) throw Error("Fixture interrupted request");
+    return Response.json(
+      {
+        data: [
+          {
+            b64_json:
+              "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2Z0AAAAASUVORK5CYII=",
+          },
+        ],
+        usage: { total_tokens: 10 },
+      },
+      { headers: { "x-request-id": "req-fixture" } },
+    );
+  };
   const cache = new Map();
   function load(filename) {
     const full = resolve(root, filename);
@@ -296,8 +334,8 @@ function fixture() {
     if (mocks[relative]) return mocks[relative];
     if (cache.has(full)) return cache.get(full).exports;
     if (full.endsWith(".json")) return JSON.parse(readFileSync(full, "utf8"));
-    const module = { exports: {} };
-    cache.set(full, module);
+    const loadedModule = { exports: {} };
+    cache.set(full, loadedModule);
     const output = ts.transpileModule(readFileSync(full, "utf8"), {
       compilerOptions: {
         module: ts.ModuleKind.CommonJS,
@@ -319,18 +357,14 @@ function fixture() {
         );
       return nativeRequire(name);
     };
-    new Function("require", "module", "exports", "process", output)(
+    new Function("require", "module", "exports", "process", "fetch", output)(
       requireLocal,
-      module,
-      module.exports,
-      {
-        env: {
-          APP_URL: "https://sandbox.example.org",
-          PLATFORM_ADMIN_EMAILS: admin.email,
-        },
-      },
+      loadedModule,
+      loadedModule.exports,
+      { env },
+      providerFetch,
     );
-    return module.exports;
+    return loadedModule.exports;
   }
   const route = load("app/api/marketplace/route.ts");
   const post = async (action, data, extra = {}) => {
@@ -375,6 +409,7 @@ function fixture() {
     });
   return {
     sqlite,
+    env,
     state,
     product,
     terms,
@@ -1520,5 +1555,192 @@ test("prepaid inventory invoices accepted commitments before auction use and req
   assert.equal(
     (await f.post("integrate", integration, { id: reserved.body.id })).status,
     200,
+  );
+});
+
+function photoFixture() {
+  const f = fixture();
+  f.state.user = vendor;
+  f.product.images = [
+    "/suppliers/jewels-with-a-purpose/product.jpg",
+    "/suppliers/jewels-with-a-purpose/alternate.jpg",
+  ];
+  f.sqlite
+    .prepare("UPDATE catalogue_products SET body=? WHERE id=?")
+    .run(JSON.stringify(f.product), "product-one");
+  const route = f.load("app/api/marketplace/photo-assistant/route.ts");
+  f.photo = async (action, values = {}) => {
+    const response = await route.POST(
+      new Request(
+        "https://sandbox.example.org/api/marketplace/photo-assistant",
+        {
+          method: "POST",
+          headers: {
+            origin: "https://sandbox.example.org",
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({ action, ...values }),
+        },
+      ),
+    );
+    return { status: response.status, body: await response.json() };
+  };
+  f.plan = () => ({
+    key: crypto.randomUUID(),
+    source: { supplierId: "supplier-one", productId: "product-one" },
+    quantity: 2,
+    views: ["detail", "studio"],
+  });
+  return f;
+}
+
+test("photo planner respects quantities, reference requirements and real measurement evidence", () => {
+  const f = fixture();
+  const { photoAllocation, suggestedPhotoViews, productPhotoPrompt } = f.load(
+    "lib/product-photo-assistant.ts",
+  );
+  const all = suggestedPhotoViews("AMALFI Bracelet (7 Inches)", 1).map(
+    (view) => view.id,
+  );
+  const plan = photoAllocation(
+    "AMALFI Bracelet (7 Inches)",
+    10,
+    all,
+    all,
+    1,
+    1,
+  );
+  assert.equal(plan.shots.length, 10);
+  assert.equal(plan.supplierRequests.length, 1);
+  assert.equal(plan.supplierRequests[0].id, "measurement");
+  assert.throws(() => photoAllocation("Bracelet", 3, ["detail"], [], 0));
+  assert.throws(() =>
+    photoAllocation("Bracelet", 2, ["detail", "studio", "contrast"], [], 0),
+  );
+  const unsupported = photoAllocation("Bracelet", 2, ["clasp"], [], 0);
+  assert.equal(unsupported.shots.length, 0);
+  assert.match(
+    productPhotoPrompt("Bracelet", "Source description", plan.ready[0], 1),
+    /Never invent hidden product details/,
+  );
+});
+
+test("photo requests require authentication, supplier ownership, configuration and same-origin mutations", async () => {
+  const f = photoFixture();
+  const plan = f.plan();
+  f.state.user = null;
+  assert.equal((await f.photo("create", plan)).status, 401);
+  f.state.user = nonprofit;
+  assert.equal((await f.photo("create", plan)).status, 403);
+  f.state.user = vendor;
+  delete f.env.OPENAI_API_KEY;
+  assert.equal((await f.photo("create", plan)).status, 503);
+  assert.equal(f.state.providerCalls.length, 0);
+  const route = f.load("app/api/marketplace/photo-assistant/route.ts");
+  assert.equal(
+    (
+      await route.POST(
+        new Request(
+          "https://sandbox.example.org/api/marketplace/photo-assistant",
+          { method: "POST", body: "{}" },
+        ),
+      )
+    ).status,
+    403,
+  );
+});
+
+test("generated photos stay private until reviewed and attachment preserves source photos and provenance", async () => {
+  const f = photoFixture();
+  const input = f.plan();
+  const created = await f.photo("create", input);
+  assert.equal(created.status, 200, JSON.stringify(created.body));
+  assert.equal(created.body.jobs.length, 2);
+  assert.equal((await f.photo("create", input)).body.duplicate, true);
+  assert.equal(
+    f.sqlite.prepare("SELECT COUNT(*) AS n FROM supplier_photo_jobs").get().n,
+    2,
+  );
+  const id = created.body.jobs[0].id;
+  assert.equal((await f.photo("process", { id })).status, 200);
+  assert.equal(f.state.providerCalls.length, 1);
+  const payload = f.state.providerCalls[0];
+  assert.equal(payload.n, 1);
+  assert.equal(payload.images.length, 2);
+  for (const privateValue of [
+    "123456",
+    "234567",
+    "nonprofitCostCents",
+    "acquisitionCostCents",
+  ])
+    assert.ok(!JSON.stringify(payload).includes(privateValue));
+  assert.equal(f.state.storageUploads.length, 1);
+  assert.equal((await f.photo("process", { id })).body.duplicate, true);
+  assert.equal(f.state.providerCalls.length, 1);
+  assert.equal((await f.photo("attach", { id })).status, 409);
+  const publication = f.load("lib/supplier-image-publication.ts");
+  await assert.rejects(
+    () => publication.publishSupplierImage(vendor, "supplier-one", id),
+    /Review the generated image/,
+  );
+  f.state.user = { ...vendor, userId: "other-vendor" };
+  assert.equal((await f.photo("approve", { id })).status, 403);
+  f.state.user = vendor;
+  assert.equal((await f.photo("approve", { id })).status, 200);
+  const attached = await f.photo("attach", { id });
+  assert.equal(attached.status, 200, JSON.stringify(attached.body));
+  const product = JSON.parse(
+    f.sqlite
+      .prepare("SELECT body FROM catalogue_products WHERE id=?")
+      .get("product-one").body,
+  );
+  assert.deepEqual(product.images.slice(0, 2), f.product.images);
+  assert.equal(product.images.length, 3);
+  assert.match(product.imageNotes[attached.body.url], /AI-assisted/);
+  assert.equal(product.nonprofitCostCents, 123456);
+  assert.equal((await f.photo("attach", { id })).body.duplicate, true);
+});
+
+test("interrupted generation never automatically repeats the paid provider call and stored recovery needs no generation", async () => {
+  const f = photoFixture();
+  const created = await f.photo("create", f.plan());
+  const id = created.body.jobs[0].id;
+  f.state.providerError = true;
+  assert.equal((await f.photo("process", { id })).status, 502);
+  assert.equal((await f.photo("process", { id })).status, 409);
+  assert.equal(f.state.providerCalls.length, 1);
+  assert.equal((await f.photo("recover", { id })).status, 409);
+  const job = f.sqlite
+    .prepare("SELECT * FROM supplier_photo_jobs WHERE id=?")
+    .get(id);
+  f.state.blobs.set(
+    `supplier-private/${job.asset_path}`,
+    new Blob([
+      Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2Z0AAAAASUVORK5CYII=",
+        "base64",
+      ),
+    ]),
+  );
+  assert.equal((await f.photo("recover", { id })).status, 200);
+  assert.equal(f.state.providerCalls.length, 1);
+  const route = f.load("app/api/marketplace/photo-assistant/route.ts");
+  const image = await route.GET(
+    new Request(
+      `https://sandbox.example.org/api/marketplace/photo-assistant?id=${id}&image=1`,
+    ),
+  );
+  assert.equal(image.status, 200);
+  assert.match(image.headers.get("cache-control"), /private, no-store/);
+  f.state.user = nonprofit;
+  assert.equal(
+    (
+      await route.GET(
+        new Request(
+          `https://sandbox.example.org/api/marketplace/photo-assistant?id=${id}&image=1`,
+        ),
+      )
+    ).status,
+    403,
   );
 });

@@ -88,3 +88,13 @@ Confidential nonprofit rates were extracted into the ignored local file `.suppli
 - Finish the isolated sandbox walkthrough with Scott, resolve security/regression findings, and obtain the required production deployment approval.
 
 The Day 2 target is a release objective. Supplier materials, configuration, commercial agreement, inventory confirmation, and deployment approval determine operational launch readiness.
+
+## AI product photo assistant
+
+The catalogue review and physical-product Vendor Portal cards offer **Ask your AI assistant to add more product photos**. Choose 2, 4, 6, 8 or 10 images, select individual guided suggestions or all, and upload actual private supplier references for otherwise unseen views. These suggestions are source-aware templates; image generation uses the actual OpenAI Images edits API. Selected AI-ready views share the explicitly chosen output count, with variations when appropriate. Selecting more ready views than the count requires an explicit quantity change.
+
+Apply `drizzle/0016_supplier_photo_jobs.sql`. Set server-only `OPENAI_API_KEY` in the intended environment; optionally override `OPENAI_IMAGE_MODEL` (default `gpt-image-2.6-sunburst`). Without a key, shot planning and supplier request copying remain available, and generation is disabled. Consult the [Images edit API reference](https://developers.openai.com/api/reference/resources/images/methods/edit) for provider access and billing. The existing private supplier bucket is required. Private uploaded references are shared using short-lived signed URLs; source descriptions and photographs are sent to the provider, never confidential supplier costs.
+
+Each output has a persistent job, explicit generation action, private image storage and human accuracy review. Approval and adding to the catalogue are separate actions. Publication also checks supplier consent and rights. Image provenance is retained in catalogue `imageNotes`; existing supplier photographs are preserved. Real ruler photographs remain supplier-only, and hidden angles, fastening details and scale require actual supplier references. AI output must be compared with the original product before approval; prompts cannot guarantee physical accuracy.
+
+A duplicate batch key reuses its jobs. Processing claims a queued job once, so refreshing or an interrupted connection does not automatically repeat a potentially billed provider call. Recovery only checks an already stored image. Generation failures require an explicit new attempt. Focused tests mock provider responses and verify these controls without paid calls. Live provider access and output quality require configured credentials and a supplier acceptance walkthrough.

@@ -4,6 +4,7 @@ import { isPlatformAdmin } from "@/lib/platform-admin";
 import { jewelsCatalogue } from "@/lib/jewels-catalogue";
 import { MarketplaceLayout } from "@/components/marketplace/forms";
 import ImportJewelsButton from "./import-jewels-button";
+import ProductPhotoAssistant from "@/components/marketplace/product-photo-assistant";
 export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Jewels With a Purpose Catalogue Review | Gather",
@@ -89,6 +90,12 @@ export default async function CatalogueReview() {
                       ))}
                     </details>
                   )}
+                  <ProductPhotoAssistant
+                    supplierId="jewels-with-a-purpose"
+                    sku={row.sku}
+                    title={row.title}
+                    images={row.images}
+                  />
                 </article>
               ))}
           </div>

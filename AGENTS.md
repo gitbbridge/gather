@@ -2,6 +2,10 @@
 
 These instructions apply to all work in this repository and must be followed for every Gather development task.
 
+## AI productivity review
+
+- After each module addition, briefly brainstorm with the user how AI could assist that module's users and improve productivity.
+
 ## Canonical project and version history
 
 - The only authorized active development directory is `C:\Users\inboxblake\development\CAL\gather-work`.
