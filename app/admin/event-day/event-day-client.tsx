@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import FulfillmentProgress from "@/components/fulfillment-progress";
+import { ContextHelp, HelpFieldLabel, RunSheetPageHelp } from "@/components/contextual-help";
 import { useCallback, useEffect, useState } from "react";
 import { OrganizerShell } from "@/components/organizer-shell";
 import {
@@ -191,8 +192,9 @@ export default function EventDayClient({ auctionId }: { auctionId: string }) {
             <p className="text-sm font-medium text-[#526b5e]">
               {data.event.name}
             </p>
-            <h1 className="mt-2 text-3xl font-semibold">
+            <h1 className="mt-2 flex items-center gap-2 text-3xl font-semibold">
               Your event run sheet
+              <ContextHelp topicId="overview" />
             </h1>
             <p className="mt-3 max-w-2xl leading-7 text-[#526b5e]">
               Coordinate preparation, auction day and closeout with tasks saved
@@ -200,6 +202,7 @@ export default function EventDayClient({ auctionId }: { auctionId: string }) {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
+            <RunSheetPageHelp />
             <Link className={secondary} href={`/admin/check-in?auction=${encodeURIComponent(auctionId)}`}>Open guest check-in</Link>
             <Link className={secondary} href={`/admin/fulfillment?auction=${encodeURIComponent(auctionId)}`}>Winner pickup &amp; fulfillment</Link>
             <button
@@ -228,7 +231,7 @@ export default function EventDayClient({ auctionId }: { auctionId: string }) {
             ["Overdue", overdue],
           ].map(([label, value]) => (
             <div key={label} className="rounded-xl border bg-white p-5">
-              <p className="text-sm text-[#526b5e]">{label}</p>
+              <div className="flex items-center gap-1 text-sm text-[#526b5e]">{label}<ContextHelp topicId={label === "Overdue" ? "deadline" : "status"} /></div>
               <p className="mt-2 text-2xl font-semibold">{value}</p>
             </div>
           ))}
@@ -236,8 +239,9 @@ export default function EventDayClient({ auctionId }: { auctionId: string }) {
         <section className="rounded-xl border bg-white p-5">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="font-semibold">
+              <h2 className="flex items-center gap-1 font-semibold">
                 Start with a suggested checklist
+                <ContextHelp topicId="suggestions" />
               </h2>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-[#526b5e]">
                 Add editable tasks for your event format. No deadlines or team
@@ -268,9 +272,10 @@ export default function EventDayClient({ auctionId }: { auctionId: string }) {
         </div>
         <section className="rounded-xl border bg-white p-5">
           <div className="grid gap-4 sm:grid-cols-3">
-            <label className="font-medium">
-              Phase
+            <div>
+              <HelpFieldLabel htmlFor="run-sheet-phase" topicId="phase">Phase</HelpFieldLabel>
               <select
+                id="run-sheet-phase"
                 className={input}
                 value={phase}
                 onChange={(event) => setPhase(event.target.value)}
@@ -282,10 +287,11 @@ export default function EventDayClient({ auctionId }: { auctionId: string }) {
                   </option>
                 ))}
               </select>
-            </label>
-            <label className="font-medium">
-              Status
+            </div>
+            <div>
+              <HelpFieldLabel htmlFor="run-sheet-status" topicId="status">Status</HelpFieldLabel>
               <select
+                id="run-sheet-status"
                 className={input}
                 value={status}
                 onChange={(event) => setStatus(event.target.value)}
@@ -295,17 +301,18 @@ export default function EventDayClient({ auctionId }: { auctionId: string }) {
                 <option value="completed">Completed</option>
                 <option value="archived">Archived</option>
               </select>
-            </label>
-            <label className="font-medium">
-              Search tasks
+            </div>
+            <div>
+              <HelpFieldLabel htmlFor="run-sheet-search" topicId="search">Search tasks</HelpFieldLabel>
               <input
+                id="run-sheet-search"
                 type="search"
                 className={input}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Title, person or notes"
               />
-            </label>
+            </div>
           </div>
           <div className="mt-6 space-y-6">
             {Object.entries(phaseLabels).map(([value, label]) => {
@@ -557,9 +564,10 @@ function TaskEditor({
               disabled={busy}
             />
           </label>
-          <label className="block font-medium">
-            Phase (required)
+          <div>
+            <HelpFieldLabel htmlFor="task-editor-phase" topicId="phase">Phase (required)</HelpFieldLabel>
             <select
+              id="task-editor-phase"
               name="phase"
               className={input}
               defaultValue={task?.phase || "preparation"}
@@ -571,10 +579,11 @@ function TaskEditor({
                 </option>
               ))}
             </select>
-          </label>
-          <label className="block font-medium">
-            Responsible person
+          </div>
+          <div>
+            <HelpFieldLabel htmlFor="task-editor-person" topicId="responsible">Responsible person</HelpFieldLabel>
             <input
+              id="task-editor-person"
               name="responsiblePerson"
               className={input}
               maxLength={100}
@@ -582,10 +591,11 @@ function TaskEditor({
               disabled={busy}
               placeholder="Optional name"
             />
-          </label>
-          <label className="block font-medium">
-            Deadline
+          </div>
+          <div>
+            <HelpFieldLabel htmlFor="task-editor-deadline" topicId="deadline">Deadline</HelpFieldLabel>
             <input
+              id="task-editor-deadline"
               type="datetime-local"
               name="dueAt"
               className={input}
@@ -595,17 +605,18 @@ function TaskEditor({
             <span className="mt-1 block text-sm font-normal text-[#526b5e]">
               Optional; your device’s local time zone.
             </span>
-          </label>
-          <label className="block font-medium">
-            Notes
+          </div>
+          <div>
+            <HelpFieldLabel htmlFor="task-editor-notes" topicId="notes">Notes</HelpFieldLabel>
             <textarea
+              id="task-editor-notes"
               name="notes"
               className={`${input} min-h-24`}
               maxLength={2000}
               defaultValue={task?.notes || ""}
               disabled={busy}
             />
-          </label>
+          </div>
           {error && (
             <p role="alert" className="text-red-900">
               {error}
