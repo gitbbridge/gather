@@ -15,6 +15,6 @@ Production remains unchanged. Apply the following files to **sandbox Supabase `y
 1. `supabase/migrations/202612300001_event_admission_checkin.sql` — guest arrival desk, applied.
 2. `supabase/migrations/202612300002_winner_fulfillment_desk.sql` — this module, applied.
 
-Both migrations succeeded through the sandbox SQL Editor. Live service-role roster access returns HTTP 200; anonymous access is rejected, and mutation functions reject invalid actors. Application code is published as sandbox version 26 (`91dac75`). Authenticated organizer walkthrough remains pending: verify paid pickup, unpaid block, delivery dispatch/completion, duplicate retry, correction and refund conflict with sandbox fixtures. Local PostgreSQL tests execute the migration directly; run `node --test tests/fulfillment-desk.integration.mjs` for database/API tests.
+Both migrations succeeded through the sandbox SQL Editor. Live service-role roster access returns HTTP 200; anonymous access is rejected, and mutation functions reject invalid actors. Application code is published as sandbox version 26 (`91dac75`). The signed-in organizer walkthrough and its browser/RPC verification scope are recorded in `EVENT_DAY_SANDBOX_WALKTHROUGH.md`. Local PostgreSQL tests execute the migration directly; run `node --test tests/fulfillment-desk.integration.mjs` for database/API tests.
 
 AI idea for a later pass: summarize unclaimed items and draft staff handoff/follow-up text from authorized records. Keep payment decisions and release confirmations manual; live AI testing remains deferred.

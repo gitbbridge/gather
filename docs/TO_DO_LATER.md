@@ -17,13 +17,13 @@ Resume these checks before launching live AI assistance. Keep keys in environmen
 ## Guest arrival desk — release prerequisites
 
 - [x] Apply `supabase/migrations/202612300001_event_admission_checkin.sql` to sandbox Supabase (`ysxbxhfvmuvrnmaujqha`) using authorized SQL access.
-- [ ] Complete a sandbox organizer walkthrough: paid admission, duplicate check-in, correction with reason, and a refunded/void admission blocked.
-- [x] Publish arrival-desk code to sandbox (version 26, `91dac75`); production remains excluded. Organizer walkthrough remains above.
+- [x] Complete a sandbox organizer walkthrough: paid-status QA admission, duplicate check-in, correction with reason, and unpaid/refunded admissions blocked. See `EVENT_DAY_SANDBOX_WALKTHROUGH.md` for scope.
+- [x] Publish arrival-desk code to sandbox (version 26, `91dac75`); production remains excluded.
 
 ## Winner fulfillment — sandbox activation
 
 - [x] Apply `supabase/migrations/202612300002_winner_fulfillment_desk.sql` to sandbox Supabase (`ysxbxhfvmuvrnmaujqha`).
-- [ ] Walk through paid pickup, unpaid/refund blocks, delivery, duplicate retry, and corrections in sandbox.
+- [x] Walk through pickup, unpaid/refund blocks, delivery and corrections using zero-value QA records in sandbox. Browser and live-RPC verification scope is recorded in `EVENT_DAY_SANDBOX_WALKTHROUGH.md`; fulfillment duplicate retry remains covered by the local suite.
 - [x] Publish the accumulated code to sandbox and verify deployment (version 26, `91dac75`). Production waits until sandbox is fully tested and ready.
 
-Both migrations succeeded through the sandbox SQL Editor. Live roster functions return HTTP 200 for service access and reject anonymous access; mutation functions reject invalid actors. Authenticated organizer walkthroughs are still pending.
+Both migrations succeeded through the sandbox SQL Editor. Live roster functions return HTTP 200 for service access and reject anonymous access; mutation functions reject invalid actors. The signed-in organizer walkthrough is recorded in `EVENT_DAY_SANDBOX_WALKTHROUGH.md`, including cleanup and retained unpublished audit fixtures.
