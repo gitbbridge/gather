@@ -1,4 +1,5 @@
 import { HelpPolicyLayout } from '@/components/help-policy-layout';
+import { runSheetHelp } from '@/lib/help-content';
 
 export const metadata = { title: 'Organizer Guide | Gather' };
 export default function OrganizerGuidePage() { return <HelpPolicyLayout active="/help/organizers" title="Organizer Guide" lede="Set up an online or mobile silent auction one focused step at a time.">
@@ -6,4 +7,5 @@ export default function OrganizerGuidePage() { return <HelpPolicyLayout active="
   <h2>During the auction</h2><p>Monitor bids and items through the organizer dashboard. Qualifying activity near closing can extend an item by two minutes to discourage bid sniping.</p>
   <h2>When bidding ends</h2><p>Review winners, create combined invoices, track payments, and coordinate item pickup. A Give Holidays fulfillment record begins only after the winning bidder pays.</p>
   <h2>Before you publish</h2><p>Confirm dates, item descriptions, pickup or shipping terms, and any restrictions for donated goods or experiences.</p>
+  <section id="event-run-sheet" className="scroll-mt-8"><h2>Your event run sheet</h2><p>Use the information icons on the Event day screen for a short explanation. Select an icon for instructions, or choose Help with this page for the complete guide.</p>{Object.entries(runSheetHelp).map(([id, topic]) => <section key={id} id={`run-sheet-${id}`} className="scroll-mt-8"><h3>{topic.title}</h3><p>{topic.summary}</p><ol>{topic.instructions.map(step => <li key={step}>{step}</li>)}</ol>{'example' in topic && <p><strong>Example: </strong>{topic.example}</p>}</section>)}</section>
   </HelpPolicyLayout>; }

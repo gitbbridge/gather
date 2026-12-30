@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { SandboxIndicator } from "@/components/sandbox-indicator";
 import { SandboxAnnotationTool } from "@/components/sandbox-annotation-tool";
 import {
   isSandboxEnvironment,
@@ -29,7 +28,6 @@ export default function RootLayout({
     return (
       <html lang="en">
         <body className="antialiased">
-          <SandboxIndicator />
           <main className="mx-auto flex min-h-screen max-w-2xl items-center px-6 py-24">
             <section className="w-full rounded-2xl border border-red-200 bg-white p-8 shadow-sm">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-red-700">
@@ -65,7 +63,6 @@ export default function RootLayout({
         ></script>
       </head>
       <body className="antialiased">
-        {sandbox && <SandboxIndicator />}
         {sandbox && <SandboxAnnotationTool />}
         {children}
       </body>
