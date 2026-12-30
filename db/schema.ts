@@ -357,3 +357,19 @@ export const plannerCodeLinks = sqliteTable('planner_code_links', {
   index('idx_planner_code_links_module').on(t.moduleId, t.updatedAt),
   uniqueIndex('planner_code_link_unique').on(t.moduleId, t.linkType, t.reference),
 ]);
+
+export const eventTasks = sqliteTable('event_tasks', {
+  id: text('id').primaryKey(),
+  auctionId: text('auction_id').notNull().references(()=>auctions.id),
+  title: text('title').notNull(), notes: text('notes').notNull().default(''),
+  phase: text('phase').notNull(), responsiblePerson: text('responsible_person').notNull().default(''),
+  dueAt: integer('due_at'), templateKey: text('template_key'),
+  status: text('status').notNull().default('open'), revision: integer('revision').notNull().default(1),
+  createdBy: text('created_by').notNull(), createdAt: integer('created_at').notNull(), updatedAt: integer('updated_at').notNull(),
+  completedAt: integer('completed_at'), completedBy: text('completed_by'), archivedAt: integer('archived_at'),
+},t=>[index('idx_event_tasks_auction').on(t.auctionId,t.createdAt),uniqueIndex('event_task_template').on(t.auctionId,t.templateKey)]);
+export const eventTaskActivity = sqliteTable('event_task_activity', {
+  id: text('id').primaryKey(), auctionId: text('auction_id').notNull().references(()=>auctions.id),
+  taskId: text('task_id').notNull().references(()=>eventTasks.id), actorId: text('actor_id').notNull(),
+  action: text('action').notNull(), detail: text('detail').notNull(), createdAt: integer('created_at').notNull(),
+},t=>[index('idx_event_task_activity').on(t.auctionId,t.createdAt)]);

@@ -38,3 +38,15 @@ The organizer overview now derives setup checks from the selected event: organiz
 The dashboard distinguishes scheduled, open, paused and closed events, offers a selector when the organizer has multiple events, and preserves the event ID when opening item management or organization settings. A new organizer gets an event-creation screen instead of demo event statistics. Loading failures show retry and workspace navigation.
 
 Remaining organizer milestones include richer event-day task coordination, consolidated ticket/payment/channel totals from authoritative financial records, and the authenticated cross-module acceptance walkthrough. These are not represented as completed by the setup checklist. JWAP supplier activation and its client walkthrough remain deferred to launch preparation.
+
+## Event-day coordination milestone
+
+`/admin/event-day?auction=...` is an organizer-owned, event-specific run sheet, linked from the organizer navigation and dashboard. It saves preparation, event-day and closeout tasks in D1. Organizers can create and edit tasks, record an optional responsible-person name and deadline, complete/reopen tasks, and archive/restore them. Filters cover phase, status and text search; overdue indicators exclude completed or archived tasks. Deadlines display in the device's local time zone.
+
+Suggested checklists are explicitly added and adapted to online versus live/hybrid events. They assume no dates or assignees. Unique event/template keys prevent repeat additions from duplicating or overwriting customized or archived tasks. Each event retains at most 200 tasks, including archived tasks. Completing tasks never updates auction bidding, payment or fulfillment records. A responsible-person label is a planning note, not an account invitation or delegation of access.
+
+Migration `0017_event_operations.sql` adds task and activity tables. API requests verify the current auction owner on every read/write, enforce same-origin mutations and per-user rate limits, validate bounded inputs, and use revision-based updates to reject stale saves. Changes and their activity entries are written together. Explicit task IDs make retried creation idempotent. Activity history records the actor and change details privately.
+
+`tests/event-operations.integration.mjs` runs the real API against SQLite with controlled authentication and rate limits. It covers ownership, cross-event isolation, duplicate requests, checklist preservation, completion/reopening, stale concurrent updates, archiving, input limits, capacity and overdue rules. Authenticated browser/mobile acceptance remains a separate check. Reminders, volunteer logins, notifications, automated task completion and financial totals are outside this milestone.
+
+AI brainstorm: propose a reviewed run sheet from actual event dates and chosen modules, explain outstanding tasks, and draft a team briefing for organizer approval. Do not infer responsibilities, commercial commitments or payment completion, and do not send messages without explicit authorization.
