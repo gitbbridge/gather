@@ -14,7 +14,7 @@ Repeated requests reuse a request key; new attempts against an already checked-i
 
 Apply `supabase/migrations/202612300001_event_admission_checkin.sql` using authorized SQL access to sandbox Supabase project **ysxbxhfvmuvrnmaujqha**. The functions are service-only; public/authenticated client execution is revoked. Do not apply to production under the current authorization.
 
-Until the migration is applied, the arrival API fails closed with an unavailable response. Live sandbox walkthrough remains pending. The isolated PostgreSQL tests execute the actual migration and cover admission eligibility, duplicate requests, scoped search, stale corrections, audit rollback and API authorization. Run them with `node --test tests/admissions.integration.mjs`.
+The migration has been applied through the sandbox SQL Editor. Live service-role roster access returns HTTP 200; anonymous access is rejected, and the mutation function rejects invalid actors. Authenticated organizer walkthrough remains pending. The isolated PostgreSQL tests execute the actual migration and cover admission eligibility, duplicate requests, scoped search, stale corrections, audit rollback and API authorization. Run them with `node --test tests/admissions.integration.mjs`.
 
 ## AI idea for a later pass
 

@@ -16,12 +16,14 @@ Resume these checks before launching live AI assistance. Keep keys in environmen
 
 ## Guest arrival desk — release prerequisites
 
-- [ ] Apply `supabase/migrations/202612300001_event_admission_checkin.sql` to sandbox Supabase (`ysxbxhfvmuvrnmaujqha`) using authorized SQL access.
+- [x] Apply `supabase/migrations/202612300001_event_admission_checkin.sql` to sandbox Supabase (`ysxbxhfvmuvrnmaujqha`) using authorized SQL access.
 - [ ] Complete a sandbox organizer walkthrough: paid admission, duplicate check-in, correction with reason, and a refunded/void admission blocked.
-- [ ] Publish the verified arrival-desk update to sandbox; production remains excluded.
+- [x] Publish arrival-desk code to sandbox (version 26, `91dac75`); production remains excluded. Organizer walkthrough remains above.
 
 ## Winner fulfillment — sandbox activation
 
-- [ ] Apply `supabase/migrations/202612300002_winner_fulfillment_desk.sql` to sandbox Supabase (`ysxbxhfvmuvrnmaujqha`).
+- [x] Apply `supabase/migrations/202612300002_winner_fulfillment_desk.sql` to sandbox Supabase (`ysxbxhfvmuvrnmaujqha`).
 - [ ] Walk through paid pickup, unpaid/refund blocks, delivery, duplicate retry, and corrections in sandbox.
-- [ ] Publish and verify the accumulated sandbox update. Production waits until sandbox is fully tested and ready.
+- [x] Publish the accumulated code to sandbox and verify deployment (version 26, `91dac75`). Production waits until sandbox is fully tested and ready.
+
+Both migrations succeeded through the sandbox SQL Editor. Live roster functions return HTTP 200 for service access and reject anonymous access; mutation functions reject invalid actors. Authenticated organizer walkthroughs are still pending.

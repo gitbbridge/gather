@@ -12,9 +12,9 @@ Event day shows invoiced, completed, awaiting and payment-review counts. Recent 
 
 Production remains unchanged. Apply the following files to **sandbox Supabase `ysxbxhfvmuvrnmaujqha`** using authorized SQL access:
 
-1. `supabase/migrations/202612300001_event_admission_checkin.sql` — pending guest arrival desk.
-2. `supabase/migrations/202612300002_winner_fulfillment_desk.sql` — this module.
+1. `supabase/migrations/202612300001_event_admission_checkin.sql` — guest arrival desk, applied.
+2. `supabase/migrations/202612300002_winner_fulfillment_desk.sql` — this module, applied.
 
-Local PostgreSQL tests execute the fulfillment migration directly. Hosted SQL access is not configured, so live activation and organizer walkthrough remain pending. Run `node --test tests/fulfillment-desk.integration.mjs` for database/API tests. After activation, walk through paid pickup, unpaid block, delivery dispatch/completion, duplicate retry, correction and a refund conflict with sandbox fixtures. Publish the accumulated feature branch through the native Sites sandbox workflow after migrations are verified.
+Both migrations succeeded through the sandbox SQL Editor. Live service-role roster access returns HTTP 200; anonymous access is rejected, and mutation functions reject invalid actors. Application code is published as sandbox version 26 (`91dac75`). Authenticated organizer walkthrough remains pending: verify paid pickup, unpaid block, delivery dispatch/completion, duplicate retry, correction and refund conflict with sandbox fixtures. Local PostgreSQL tests execute the migration directly; run `node --test tests/fulfillment-desk.integration.mjs` for database/API tests.
 
 AI idea for a later pass: summarize unclaimed items and draft staff handoff/follow-up text from authorized records. Keep payment decisions and release confirmations manual; live AI testing remains deferred.
