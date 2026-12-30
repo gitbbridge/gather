@@ -120,6 +120,13 @@
       "when": 1798276510124,
       "tag": "0016_supplier_photo_jobs",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1798595987748,
+      "tag": "0017_event_operations",
+      "breakpoints": true
     }
   ]
 }
