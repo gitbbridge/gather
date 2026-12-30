@@ -30,3 +30,11 @@ This file tracks the eight audit findings that caused failed or blocked scenario
 Apply `202611120001_fix_pgcrypto_function_resolution.sql` to the isolated staging Supabase project. Do not apply it to production until staging synchronization has been verified and a separate production migration is explicitly authorized.
 
 Activate Connect in the Stripe Dashboard for the configured platform account at `https://dashboard.stripe.com/connect`. This is required before Stripe permits Gather to create even test-mode Express connected accounts. No live-mode keys or payments are required for this staging step.
+
+## Organizer event workflow milestone
+
+The organizer overview now derives setup checks from the selected event: organization mission, valid dates and physical venue, bidder-visible item details, live versus test payment connection, and pickup or shipping. It offers a next action without publishing the event or claiming production approval. Closed events lead to payment and fulfillment review.
+
+The dashboard distinguishes scheduled, open, paused and closed events, offers a selector when the organizer has multiple events, and preserves the event ID when opening item management or organization settings. A new organizer gets an event-creation screen instead of demo event statistics. Loading failures show retry and workspace navigation.
+
+Remaining organizer milestones include richer event-day task coordination, consolidated ticket/payment/channel totals from authoritative financial records, and the authenticated cross-module acceptance walkthrough. These are not represented as completed by the setup checklist. JWAP supplier activation and its client walkthrough remain deferred to launch preparation.
