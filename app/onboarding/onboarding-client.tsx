@@ -1,6 +1,7 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- Organizer-supplied preview images are rendered before publication. */
 
+import ModuleAssistant from "@/components/module-assistant";
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Building2, CalendarDays, Check, CheckCircle2, CircleHelp, Globe2, Image as ImageIcon, Leaf, MapPin, Monitor, PackageCheck, Plane, Plus, Radio, Smartphone, Sparkles, Trash2, Truck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -112,6 +113,7 @@ export default function OnboardingClient({ authenticatedEmail }: { authenticated
 
   return <main className="min-h-screen bg-[#f8faf9] px-4 py-5 pb-16 sm:px-5 md:py-12"><div className="mx-auto max-w-7xl">
     <header className="mb-8 flex items-center justify-between gap-4 sm:mb-12"><Link href="/" className="flex items-center gap-2 text-2xl font-semibold tracking-tight text-[#175b47]"><span className="grid size-10 place-items-center rounded-full bg-[#175b47] text-white"><Leaf size={22}/></span>gather<span className="text-[#78a68b]">.</span></Link><span className="text-sm text-muted-foreground">{hydrated && !auctionId ? 'Draft saved on this device' : 'Set up your fundraiser'}</span></header>
+    <div className="mb-5 flex justify-end"><ModuleAssistant selection={{module:"onboarding",draft:{organization:draft.organization,auctionName:draft.auctionName,description:draft.description,eventType:draft.eventType,timezone:draft.timezone,auctionDate:draft.auctionDate,closeDate:draft.closeDate,eventDate:draft.eventDate,eventTime:draft.eventTime,venueName:draft.venueName,venueAddress:draft.venueAddress,pickupEnabled:draft.pickupEnabled,shippingEnabled:draft.shippingEnabled}}}/></div>
     <ol aria-label="Setup progress" className="mb-9 flex items-start justify-between gap-1 sm:mb-12">{steps.map((label, index) => <li key={label} className="flex min-w-0 flex-1 items-center gap-2"><span className={`grid size-9 shrink-0 place-items-center rounded-full text-base font-semibold ${index <= step ? 'bg-[#175b47] text-white' : 'border bg-white text-muted-foreground'}`}>{index < step ? <CheckCircle2 size={18}/> : index + 1}</span><span className={`hidden text-sm leading-tight sm:block ${index <= step ? 'font-semibold text-[#175b47]' : 'text-muted-foreground'}`}>{label}</span>{index < 4 && <span className={`h-px min-w-2 flex-1 ${index < step ? 'bg-[#175b47]' : 'bg-[#dce6df]'}`}/>}</li>)}</ol>
     <div className={auctionId ? 'mx-auto max-w-3xl' : 'grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]'}><section className="min-w-0 rounded-2xl border bg-white p-5 shadow-sm sm:p-7 md:p-10">
       {auctionId ? <Complete auctionId={auctionId}/> : <>{step === 0 && <Organization draft={draft} update={update}/>}

@@ -64,3 +64,7 @@ Exact provider counts and stable ID pagination verify payment and refund coverag
 `tests/financial-report.integration.mjs` executes the real report API, access helpers, source loader and financial aggregation against controlled D1/provider fixtures. Its 13 focused tests cover money arithmetic, refunds, commitments, scope isolation, duplicate records/references, pagination and limits, absent credentials/schema mirrors, malformed amounts, private summaries, CSV escaping and read-only behavior. No charges, refunds or financial mutations are performed. Authenticated browser/mobile acceptance and bank/payout reconciliation remain separate work.
 
 AI brainstorm: explain reconciliation warnings in plain language and draft a closeout narrative from the selected report, citing its records and coverage. Calculations remain deterministic; AI should not invent missing payments, change transactions or present an incomplete report as reconciled.
+
+## Module AI assistance and AI usage dashboard
+
+See [AI_ASSISTANCE.md](./AI_ASSISTANCE.md) for module coverage, source projections, spending reservations, caching, image attempt caps, administrative pause controls, migration/configuration requirements and the provider-credit acceptance blocker. The AI usage/cost dashboard is distinct from the organizer event overview.

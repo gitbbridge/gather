@@ -1,4 +1,5 @@
 "use client";
+import ModuleAssistant from "@/components/module-assistant";
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -217,6 +218,7 @@ export default function MarketplaceCatalogue({
           : "Explore partner collections and Gather-sourced inventory for your next fundraising event."
       }
     >
+      {signedIn&&nonprofitId&&<div className="mb-5 flex justify-end"><ModuleAssistant selection={{module:"marketplace",organizationId:nonprofitId}}/></div>}
       {error && (
         <p role="alert" className="mb-5 rounded-xl bg-red-50 p-4 text-red-900">
           {error}

@@ -25,7 +25,12 @@ type Job = {
   imageUrl: string | null;
   publishedUrl: string | null;
 };
-type Status = { configured: boolean; supplierReady: boolean; jobs: Job[] };
+type Status = {
+  configured: boolean;
+  supplierReady: boolean;
+  jobs: Job[];
+  allowance?: { remaining: number; supplierLimit: number };
+};
 export default function ProductPhotoAssistant({
   supplierId,
   productId,
@@ -451,6 +456,11 @@ export default function ProductPhotoAssistant({
                 {busy ? "Processing…" : `Generate ${quantity} review images`}
               </button>
               <p className="max-w-lg text-sm leading-6 text-[#526b5e]">
+                Image generation has a separate monthly attempt allowance and
+                variable API costs.{" "}
+                {status?.allowance
+                  ? `${status.allowance.remaining} image attempts remain. `
+                  : ""}{" "}
                 Generation uses the configured image API’s billing. Images stay
                 private until you approve their accuracy and explicitly add them
                 to the catalogue.

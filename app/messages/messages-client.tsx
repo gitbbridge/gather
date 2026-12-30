@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast, Toaster } from "sonner";
 import Link from "next/link";
+import ModuleAssistant from "@/components/module-assistant";
 
 type Message = {
   id: string;
@@ -156,6 +157,7 @@ export default function MessagesClient({
   return (
     <main className="min-h-screen bg-[#f4f7f5]">
       <Toaster richColors />
+      <div className="flex justify-end bg-white p-4"><ModuleAssistant selection={organization?{module:"messages",organizationId:organization,...(params.auction?{auctionId:params.auction}:{})}:{module:"help"}}/></div>
       <header className="border-b bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
           <a

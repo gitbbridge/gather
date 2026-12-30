@@ -36,6 +36,15 @@ function fixture() {
   sqlite.exec(
     readFileSync(resolve(root, "drizzle/0016_supplier_photo_jobs.sql"), "utf8"),
   );
+  sqlite.exec(
+    readFileSync(
+      resolve(root, "drizzle/0019_image_attempt_allowances.sql"),
+      "utf8",
+    ),
+  );
+  sqlite.exec(
+    readFileSync(resolve(root, "drizzle/0020_ai_usage_controls.sql"), "utf8"),
+  );
   class Prepared {
     constructor(sql, params = []) {
       this.sql = sql;
@@ -1742,5 +1751,46 @@ test("interrupted generation never automatically repeats the paid provider call 
       )
     ).status,
     403,
+  );
+});
+
+test("monthly image allowances reject oversized batches and concurrent attempts stop at the global cap", async () => {
+  const f = photoFixture();
+  f.env.AI_IMAGE_MONTHLY_REQUEST_LIMIT = "1";
+  assert.equal((await f.photo("create", f.plan())).status, 429);
+  assert.equal(f.state.providerCalls.length, 0);
+  f.env.AI_IMAGE_MONTHLY_REQUEST_LIMIT = "2";
+  const created = await f.photo("create", f.plan());
+  assert.equal(created.status, 200);
+  f.env.AI_IMAGE_MONTHLY_REQUEST_LIMIT = "1";
+  const outcomes = await Promise.all(
+    created.body.jobs.map((job) => f.photo("process", { id: job.id })),
+  );
+  assert.equal(outcomes.filter((result) => result.status === 200).length, 1);
+  assert.equal(outcomes.filter((result) => result.status === 429).length, 1);
+  assert.equal(f.state.providerCalls.length, 1);
+  const summary = await f
+    .load("lib/image-assistant-usage.ts")
+    .imageAllowance("supplier-one");
+  assert.equal(summary.remaining, 0);
+});
+
+test("administrator image pause blocks provider attempts while retaining private reviews", async () => {
+  const f = photoFixture();
+  const created = await f.photo("create", f.plan());
+  assert.equal(created.status, 200);
+  f.sqlite.prepare("UPDATE ai_controls SET enabled=0 WHERE key='image'").run();
+  assert.equal(
+    (await f.photo("process", { id: created.body.jobs[0].id })).status,
+    429,
+  );
+  assert.equal(f.state.providerCalls.length, 0);
+  assert.equal(
+    (
+      await f
+        .load("lib/image-assistant-usage.ts")
+        .imageAllowance("supplier-one")
+    ).remaining,
+    0,
   );
 });

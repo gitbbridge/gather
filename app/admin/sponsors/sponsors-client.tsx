@@ -1,5 +1,6 @@
 "use client";
 
+import ModuleAssistant from "@/components/module-assistant";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BadgeDollarSign, Building2, Check, HandCoins, ImagePlus, LoaderCircle, Mail, Plus, ReceiptText, Save, Settings2, ShieldCheck } from "lucide-react";
@@ -66,7 +67,7 @@ export default function SponsorsClient({ organizationId, auctionId }: { organiza
   const activeSponsorName = activeAgreement ? (() => { const eventSponsor = Array.isArray(activeAgreement.event_sponsors) ? activeAgreement.event_sponsors[0] : activeAgreement.event_sponsors; const business = Array.isArray(eventSponsor?.sponsor_businesses) ? eventSponsor.sponsor_businesses[0] : eventSponsor?.sponsor_businesses; return business?.business_name || "Active sponsor"; })() : "No active fee sponsor";
 
   return (
-    <main className="min-h-screen bg-[#f5f8f6]"><Toaster richColors />
+    <main className="min-h-screen bg-[#f5f8f6]"><Toaster richColors /><div className="flex justify-end bg-white p-4"><ModuleAssistant selection={{module:"sponsors",organizationId,auctionId}}/></div>
       <header className="border-b bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4"><Link href={`/admin?auction=${auctionId}`} className="flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft size={15} />Dashboard</Link><span className="text-2xl font-semibold text-[#175b47]">gather<span className="text-[#78a68b]">.</span></span></div></header>
       <div className="mx-auto max-w-7xl px-5 py-8">
         <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="eyebrow text-muted-foreground">EVENT PARTNERSHIPS</p><h1 className="mt-2 text-3xl font-semibold">Sponsors for {data.auction.name}</h1><p className="mt-2 text-muted-foreground">Manage recognition, commitments, and capped transaction-fee sponsorship.</p></div>{tab === "sponsors" && <Button onClick={() => { setDraft({ ...emptySponsor, tierId: data.tiers[0]?.id || "" }); setEditing(true); }}><Plus size={16} />Add sponsor</Button>}</div>

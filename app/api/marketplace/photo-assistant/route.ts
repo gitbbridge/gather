@@ -1,3 +1,4 @@
+import { imageAllowance, claimImageAttempt } from "@/lib/image-assistant-usage";
 import { z } from "zod";
 import { getAppUser, type AppUser } from "@/lib/auth";
 import { database } from "@/lib/nonprofits";
@@ -271,16 +272,10 @@ async function runJob(user: AppUser, job: Job) {
     images.length > 0 && images.length <= 16,
     "Provide one to sixteen supplier reference photos.",
   );
-  const claim = await database()
-    .prepare(
-      "UPDATE supplier_photo_jobs SET status='generating',updated_at=? WHERE id=? AND status='queued'",
-    )
-    .bind(Date.now(), job.id)
-    .run();
   requireCondition(
-    claim.meta.changes === 1,
-    "This image request is already processing.",
-    409,
+    await claimImageAttempt(job.id, job.supplier_id),
+    "The monthly image allowance has been reached, or this request is already processing.",
+    429,
   );
   let providerRejected = false;
   try {
@@ -470,11 +465,14 @@ export async function GET(request: Request) {
         .bind(source.supplierId, source.sourceId)
         .all<Job>()
     ).results;
+    const allowance = await imageAllowance(source.supplierId);
     return json({
-      configured: Boolean(process.env.OPENAI_API_KEY?.trim()),
+      configured:
+        Boolean(process.env.OPENAI_API_KEY?.trim()) && allowance.enabled,
       supplierReady: Boolean(await supplierById(source.supplierId)),
       model: model(),
       jobs: jobs.map(summary),
+      allowance,
     });
   } catch (error) {
     return failure(error);
@@ -584,6 +582,12 @@ export async function POST(request: Request) {
         );
         return json({ jobs: existing.map(summary), duplicate: true });
       }
+      const allowance = await imageAllowance(source.supplierId);
+      requireCondition(
+        allowance.remaining >= input.quantity,
+        `Only ${allowance.remaining} image attempts remain in the monthly allowance.`,
+        429,
+      );
       const now = Date.now();
       const jobs = allocation.shots.map(({ view, variation }, position) => ({
         id: crypto.randomUUID(),

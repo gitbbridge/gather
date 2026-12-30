@@ -28,6 +28,7 @@ export const supplierPhotoJobs = sqliteTable(
     status: text("status").notNull().default("queued"),
     assetPath: text("asset_path").notNull(),
     providerRequestId: text("provider_request_id"),
+    generationStartedAt: integer("generation_started_at"),
     usage: text("usage"),
     createdBy: text("created_by").notNull(),
     reviewedBy: text("reviewed_by"),
@@ -37,6 +38,7 @@ export const supplierPhotoJobs = sqliteTable(
     updatedAt: integer("updated_at").notNull(),
   },
   (table) => [
+    index("supplier_photo_generation_started").on(table.generationStartedAt),
     uniqueIndex("supplier_photo_request_position").on(
       table.requestKey,
       table.position,
