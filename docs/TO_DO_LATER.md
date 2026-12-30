@@ -19,3 +19,9 @@ Resume these checks before launching live AI assistance. Keep keys in environmen
 - [ ] Apply `supabase/migrations/202612300001_event_admission_checkin.sql` to sandbox Supabase (`ysxbxhfvmuvrnmaujqha`) using authorized SQL access.
 - [ ] Complete a sandbox organizer walkthrough: paid admission, duplicate check-in, correction with reason, and a refunded/void admission blocked.
 - [ ] Publish the verified arrival-desk update to sandbox; production remains excluded.
+
+## Winner fulfillment — sandbox activation
+
+- [ ] Apply `supabase/migrations/202612300002_winner_fulfillment_desk.sql` to sandbox Supabase (`ysxbxhfvmuvrnmaujqha`).
+- [ ] Walk through paid pickup, unpaid/refund blocks, delivery, duplicate retry, and corrections in sandbox.
+- [ ] Publish and verify the accumulated sandbox update. Production waits until sandbox is fully tested and ready.

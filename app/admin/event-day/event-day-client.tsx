@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import FulfillmentProgress from "@/components/fulfillment-progress";
 import { useCallback, useEffect, useState } from "react";
 import { OrganizerShell } from "@/components/organizer-shell";
 import {
@@ -200,6 +201,7 @@ export default function EventDayClient({ auctionId }: { auctionId: string }) {
           </div>
           <div className="flex flex-wrap gap-3">
             <Link className={secondary} href={`/admin/check-in?auction=${encodeURIComponent(auctionId)}`}>Open guest check-in</Link>
+            <Link className={secondary} href={`/admin/fulfillment?auction=${encodeURIComponent(auctionId)}`}>Winner pickup &amp; fulfillment</Link>
             <button
               className={secondary}
               disabled={busy}
@@ -218,6 +220,7 @@ export default function EventDayClient({ auctionId }: { auctionId: string }) {
             </button>
           </div>
         </header>
+        <FulfillmentProgress key={auctionId} auctionId={auctionId} />
         <div className="grid gap-4 sm:grid-cols-3">
           {[
             ["Active tasks", active.length],
