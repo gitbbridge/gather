@@ -274,6 +274,7 @@ export default function TicketsClient({
             <p className="mt-2 text-muted-foreground">
               Sell admission separately from online auction registration.
             </p>
+            <Link className="mt-3 inline-block font-semibold text-[#175b47] underline" href={`/admin/check-in?auction=${encodeURIComponent(auctionId)}`}>Open guest check-in</Link>
           </div>
           <Button
             variant={data.auction.ticketing_enabled ? "outline" : "default"}

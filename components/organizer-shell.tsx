@@ -12,6 +12,7 @@ export function OrganizerShell({ children, auctionId, auctionName, organizationI
   const items = [
     ["Overview", `/admin?auction=${encodeURIComponent(auctionId)}`, LayoutDashboard],
     ["Event day", `/admin/event-day?${query}`, Ticket],
+    ["Guest check-in", `/admin/check-in?${query}`, Users],
     ["Auction page", `/homepage?nonprofit=${encodeURIComponent(organizationId)}`, LayoutTemplate],
     ["Items", `/?view=Manage%20items&auction=${encodeURIComponent(auctionId)}`, PackageSearch],
     ["Marketplace", `/marketplace?organization=${encodeURIComponent(organizationId)}`, PackageSearch],

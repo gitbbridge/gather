@@ -199,6 +199,7 @@ export default function EventDayClient({ auctionId }: { auctionId: string }) {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
+            <Link className={secondary} href={`/admin/check-in?auction=${encodeURIComponent(auctionId)}`}>Open guest check-in</Link>
             <button
               className={secondary}
               disabled={busy}
