@@ -20,7 +20,7 @@ export function OrganizerShell({ children, auctionId, auctionName, organizationI
     ["Sponsors", `/admin/sponsors?${query}`, Handshake],
     ["Direct offers", `/admin/direct-offers?organization=${encodeURIComponent(organizationId)}`, Plane],
     ["Gather Live", `/admin/live?auction=${encodeURIComponent(auctionId)}`, Gavel],
-    ["Reports", `/admin/settlement?auction=${encodeURIComponent(auctionId)}#reports`, FileBarChart],
+    ["Financial reports", `/admin/financial-report?${query}`, FileBarChart],
     ["Close out event", `/admin/settlement?auction=${encodeURIComponent(auctionId)}`, HandCoins],
     ["Past auctions", `/admin/auctions?auction=${encodeURIComponent(auctionId)}`, History],
   ] as const;

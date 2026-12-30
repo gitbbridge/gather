@@ -4,6 +4,7 @@ import { AdminDashboard } from "@/components/tailwind-ui/admin-dashboard";
 import { money } from "@/lib/auction";
 import { toast } from "sonner";
 import Link from "next/link";
+import FinancialReportPanel from "@/components/financial-report-panel";
 import { useRouter, useSearchParams } from "next/navigation";
 import { OrganizerEventWorkflow } from "@/components/organizer-event-workflow";
 import {
@@ -202,6 +203,9 @@ export default function AdminClient() {
         </div>
       )}
       <AdminDashboard
+        financialReport={
+          <FinancialReportPanel key={data.id} auctionId={data.id} compact />
+        }
         workflow={
           <OrganizerEventWorkflow
             event={a}

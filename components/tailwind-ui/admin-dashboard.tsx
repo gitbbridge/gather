@@ -43,6 +43,7 @@ type AdminDashboardProps = {
     livemode: boolean;
   } | null;
   workflow: ReactNode;
+  financialReport: ReactNode;
   connectingPayments: boolean;
   onManageItems: () => void;
   onManagePage: () => void;
@@ -70,6 +71,7 @@ export function AdminDashboard({
   payment,
   connectingPayments,
   workflow,
+  financialReport,
   onManageItems,
   onCreateAuction,
   onSettlement,
@@ -244,19 +246,7 @@ export function AdminDashboard({
         {workflow}
       </div>
 
-      <section className="space-y-4">
-        <div>
-          <p className="eyebrow mb-2 text-muted-foreground">FUNDRAISING PERFORMANCE</p>
-          <h2 className="text-xl font-semibold">The money that matters</h2>
-          <p className="mt-1 text-sm text-muted-foreground">A consolidated view of revenue across every Gather fundraising channel.</p>
-        </div>
-        <div className="grid gap-px overflow-hidden rounded-xl border bg-[#e0e7e2] sm:grid-cols-2 xl:grid-cols-4">
-          <MoneyMetric label="Current auction" value={auction.total} detail="Winning bids and commitments" ready />
-          <MoneyMetric label="Direct fundraising" value="—" detail="Reserved for direct donations" />
-          <MoneyMetric label="Ticket sales" value="—" detail="Reserved for ticket revenue" />
-          <MoneyMetric label="Organization total" value="—" detail="All fundraising sources combined" />
-        </div>
-      </section>
+      {financialReport}
 
       <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
         <section className="panel">
@@ -337,19 +327,6 @@ function Metric({
         />
       </div>
       <p className="mt-2 text-3xl font-semibold tracking-tight">{value}</p>
-      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{detail}</p>
-    </div>
-  );
-}
-
-function MoneyMetric({ label, value, detail, ready = false }: { label: string; value: string; detail: string; ready?: boolean }) {
-  return (
-    <div className="bg-white px-5 py-5">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-medium text-muted-foreground">{label}</p>
-        <span className={`size-2 rounded-full ${ready ? "bg-[#2f7d5b]" : "bg-[#d4ddd7]"}`} />
-      </div>
-      <p className="mt-2 text-2xl font-semibold tracking-tight">{value}</p>
       <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{detail}</p>
     </div>
   );
