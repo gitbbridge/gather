@@ -2,8 +2,6 @@
 
 import {
   ArrowUpRight,
-  CheckCircle2,
-  CircleAlert,
   CreditCard,
   ExternalLink,
   HandCoins,
@@ -19,6 +17,7 @@ import {
   Ticket,
   Users,
 } from "lucide-react";
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 
@@ -34,6 +33,7 @@ type AdminDashboardProps = {
     progress: number;
     paused: boolean;
     ends: string;
+    status: string;
   };
   nonprofit?: { name: string; slug: string } | null;
   payment?: {
@@ -42,6 +42,7 @@ type AdminDashboardProps = {
     payoutsStatus: string;
     livemode: boolean;
   } | null;
+  workflow: ReactNode;
   connectingPayments: boolean;
   onManageItems: () => void;
   onManagePage: () => void;
@@ -68,8 +69,8 @@ export function AdminDashboard({
   nonprofit,
   payment,
   connectingPayments,
+  workflow,
   onManageItems,
-  onManagePage,
   onCreateAuction,
   onSettlement,
   onSupporters,
@@ -82,41 +83,6 @@ export function AdminDashboard({
   onHomepage,
   onConnectPayments,
 }: AdminDashboardProps) {
-  const checks = [
-    {
-      label: "Auction page",
-      detail: nonprofit
-        ? "Edit and publish your branded auction page"
-        : "Create your shareable auction page",
-      done: Boolean(nonprofit),
-      action: nonprofit ? onHomepage : onManagePage,
-    },
-    {
-      label: "Auction items",
-      detail: auction.items
-        ? `${auction.items} item${auction.items === 1 ? "" : "s"} listed`
-        : "Add your first item",
-      done: auction.items > 0,
-      action: onManageItems,
-    },
-    {
-      label: "Bidder access",
-      detail: "Registration is required before bidding",
-      done: true,
-      action: onManagePage,
-    },
-    {
-      label: "Payments",
-      detail:
-        payment?.status === "ready"
-          ? "Stripe is ready for winning-bid payments"
-          : payment?.status === "pending"
-            ? "Finish Stripe verification"
-            : "Connect the nonprofit’s Stripe account",
-      done: payment?.status === "ready",
-      action: onConnectPayments,
-    },
-  ];
 
   return (
     <div className="space-y-8">
@@ -222,7 +188,7 @@ export function AdminDashboard({
         <Metric
           label="Auction items"
           value={String(auction.items)}
-          detail="Across your catalog"
+          detail={`${auction.items} item${auction.items === 1 ? "" : "s"} across your catalog`}
         />
         <Metric
           label="Participating bidders"
@@ -231,9 +197,9 @@ export function AdminDashboard({
         />
         <Metric
           label="Auction status"
-          value={auction.paused ? "Paused" : "Open"}
+          value={auction.status}
           detail={auction.ends}
-          tone={auction.paused ? "warning" : "positive"}
+          tone={auction.status === "Open" ? "positive" : "warning"}
         />
       </div>
 
@@ -275,37 +241,7 @@ export function AdminDashboard({
             )}
           </div>
         </section>
-        <section className="panel">
-          <div className="flex items-center gap-2 mb-5">
-            <Users size={18} className="text-primary" />
-            <h2 className="font-semibold">Launch checklist</h2>
-          </div>
-          <div className="space-y-4">
-            {checks.map((check) => (
-              <button
-                key={check.label}
-                onClick={check.action}
-                className="flex w-full items-start gap-3 text-left rounded-lg p-2 -m-2 hover:bg-muted"
-              >
-                <span className="mt-0.5">
-                  {check.done ? (
-                    <CheckCircle2 size={18} className="text-[#2f7d5b]" />
-                  ) : (
-                    <CircleAlert size={18} className="text-amber-600" />
-                  )}
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-medium">
-                    {check.label}
-                  </span>
-                  <span className="block text-xs text-muted-foreground mt-1">
-                    {check.detail}
-                  </span>
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
+        {workflow}
       </div>
 
       <section className="space-y-4">
@@ -340,7 +276,7 @@ export function AdminDashboard({
             ))}
           </div>
         </section>
-        <section className="panel">
+        <section id="payment-connection" className="panel scroll-mt-20">
           <div className="flex items-start gap-3">
             <CreditCard className="mt-0.5 text-primary" size={19} />
             <div>
