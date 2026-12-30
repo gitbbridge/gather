@@ -1,0 +1,8 @@
+import { z } from "zod";
+export const fulfillmentCommand = z.object({
+ auctionId:z.string().uuid(),id:z.string().uuid(),action:z.enum(['ready','dispatch','complete','correct','note','pickup','delivery']),
+ revision:z.number().int().positive(),requestKey:z.string().uuid(),note:z.string().trim().max(1000).default(''),tracking:z.string().trim().max(200).default(''),
+}).strict().refine(x=>!['correct','note'].includes(x.action)||x.note.length>=5,'Provide a reason or follow-up note.').refine(x=>x.action!=='dispatch'||x.tracking.length>=3,'Provide a tracking or delivery reference.');
+export type FulfillmentRow={id:string|null;status:string|null;fulfillment_type:string|null;desk_revision:number|null;tracking_reference:string|null;fulfilled_at:string|null;invoice_id:string;line_id:string;payment_status:string;paid_at:string|null;title:string;email:string|null;winner:string;payment_clear:boolean};
+export type FulfillmentData={event:{name:string;organizationId:string;organizationName:string;slug:string};rows:FulfillmentRow[];total:number;page:number;pageSize:number;counts:{total:number;completed:number;awaiting:number;paymentReview:number};activity:{id:string;action:string;occurred_at:string;actor_id:string;note:string|null;title:string}[]};
+export const fulfillmentErrors:Record<string,string>={payment_blocked:'Payment or refund requires review. Do not release this item.',stale:'This record changed. Refresh and review before trying again.',specialist:'Use the Give Holidays specialist fulfillment workflow.',not_found:'Fulfillment not found in this event.',invalid_transition:'This action is not available for the current fulfillment status.',request_conflict:'This request key was used for a different action. Refresh before continuing.'};

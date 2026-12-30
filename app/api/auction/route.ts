@@ -1,3 +1,4 @@
+import { appendCatalogueDrafts, catalogueRow, reorderCatalogue } from "@/lib/catalogue";
 import { env } from "cloudflare:workers";
 import { getAppUser } from "@/lib/auth";
 import { Auction, bid, createAuction, publicState } from "@/lib/auction";
@@ -64,6 +65,7 @@ const input = z.object({
     "item",
     "update_item",
     "duplicate_item",
+    "import_items", "reorder_items",
     "travel_item",
     "publish_item",
     "publish_drafts",
@@ -71,6 +73,7 @@ const input = z.object({
   ]),
   id: z.string().max(100).optional(),
   item: z.string().max(100).optional(),
+  importRows: z.array(catalogueRow).min(1).max(200).optional(),
   itemIds: z.array(z.string().max(100)).min(1).max(200).optional(),
   packageId: z.string().uuid().optional(),
   amount: z.number().int().positive().max(100000000).optional(),
@@ -552,6 +555,7 @@ export async function POST(req: Request) {
           "item",
           "update_item",
           "duplicate_item",
+          "import_items", "reorder_items",
           "travel_item",
           "publish_item",
           "publish_drafts",
@@ -714,6 +718,10 @@ export async function POST(req: Request) {
           item.price = x.start;
         }
       }
+      if (x.action === "reorder_items") a.items = reorderCatalogue(a.items, x.itemIds || []);
+      if (x.action === "import_items") {
+        a.items = appendCatalogueDrafts(a.items, x.importRows || [], a.ends);
+      }
       if (x.action === "duplicate_item") {
         if (!item) throw Error("Item not found.");
         const supplierInventory = await db().prepare('SELECT reservation_id FROM supplier_auction_links WHERE auction_id=? AND item_id=?').bind(x.id, item.id).first();
@@ -849,7 +857,7 @@ export async function POST(req: Request) {
       if (result.meta.changes) {
         if (
           owner &&
-          ["item", "update_item", "duplicate_item", "travel_item", "publish_item", "publish_drafts", "remove_item"].includes(
+          ["item", "update_item", "import_items", "reorder_items", "duplicate_item", "travel_item", "publish_item", "publish_drafts", "remove_item"].includes(
             x.action,
           ) &&
           row.nonprofit_id

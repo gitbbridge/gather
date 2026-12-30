@@ -1,4 +1,7 @@
 "use client";
+import ItemPhotoInput from "@/components/item-photo-input";
+import CatalogueImport from "@/components/catalogue-import";
+import { catalogueWarnings } from "@/lib/catalogue";
 import ModuleAssistant from "@/components/module-assistant";
 import { useEffect, useState, useCallback, useRef } from "react";
 import {
@@ -1037,6 +1040,8 @@ export default function AuctionApp({
                   </Button>
                 )}
               </div>
+              {data.owner && <CatalogueImport remaining={200 - a.items.length} busy={busy} save={(rows, key) => act("import_items", { importRows: rows, key })} />}
+              {data.owner && <details className="mb-6 rounded-xl border bg-white p-5"><summary className="cursor-pointer font-semibold">Catalogue review · {a.items.filter(i => catalogueWarnings(i).length).length} items need attention</summary><p className="mt-2 text-sm">These are preparation reminders. Review your descriptions, images, values and bidding details before publishing.</p><ul className="mt-3 space-y-2">{a.items.filter(i => catalogueWarnings(i).length).map(i => <li key={i.id}><button className="text-left underline" onClick={() => { setEditingItem(i); setModal("edit-item"); }}>{i.title}</button> — {catalogueWarnings(i).join(" · ")}</li>)}</ul></details>}
               <div className="mb-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_200px_200px]">
                 <div className="relative">
                   <Search
@@ -1137,6 +1142,7 @@ export default function AuctionApp({
                                 {i.isPublished === false ? "Publish" : "Move to draft"}
                               </Button>
                             )}
+                            {data.owner && manageSort === "catalog" && !manageSearch && manageStatus === "all" && [-1, 1].map(direction => <Button key={direction} variant="outline" disabled={busy || a.items.findIndex(item => item.id === i.id) + direction < 0 || a.items.findIndex(item => item.id === i.id) + direction >= a.items.length} aria-label={`Move ${i.title} ${direction < 0 ? "up" : "down"}`} onClick={() => { const ids = a.items.map(item => item.id); const from = ids.indexOf(i.id); [ids[from], ids[from + direction]] = [ids[from + direction], ids[from]]; void act("reorder_items", { itemIds: ids }); }}>{direction < 0 ? "Move up" : "Move down"}</Button>)}
                             {i.source !== "give-holidays" && (
                               <Button
                                 type="button"
@@ -1677,7 +1683,7 @@ export default function AuctionApp({
                 />
               </Field>
               <Field label="Item image URL (optional)">
-                <Input name="image" className="h-12 text-base" defaultValue={editingItem?.image || ""} type="text" inputMode="url" placeholder="https://…" />
+                <ItemPhotoInput key={editingItem?.id || "new"} initialUrl={editingItem?.image || ""} />
               </Field>
               <div className="grid gap-4 sm:grid-cols-3">
                 <Field label="Starting bid (USD)">

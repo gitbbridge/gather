@@ -1,5 +1,7 @@
 # Gather module AI assistance
 
+Live AI activation and acceptance testing are deferred by request. Track the remaining checks in [To do later](TO_DO_LATER.md); no funded live acceptance result is claimed.
+
 The AI usage dashboard is `/admin/ai-usage`, restricted to platform administrators. It is separate from the organizer event dashboard. Module assistance is implemented first; the usage/cost dashboard follows it in the same release. Approved marketing pages remain unchanged.
 
 ## Module coverage
