@@ -1,4 +1,5 @@
 "use client";
+import ModuleAssistant from "@/components/module-assistant";
 import { useState, type FormEvent } from "react";
 import { categories, arrangements, applicationSchema } from "@/lib/marketplace";
 import {
@@ -367,6 +368,7 @@ export default function SupplierApplicationForm({
       title="Become a Gather Supplier Partner"
       description="Partner with Gather to make your products, experiences and services available to nonprofit organizations. Our supplier programme is designed to connect qualified nonprofit organizations with trusted suppliers."
     >
+      <div className="mb-5 flex justify-end"><ModuleAssistant selection={{module:"supplier_onboarding",draft:{legalName:String(values.legalName||""),brandName:String(values.brandName||""),website:String(values.website||"")}}} label="Get AI help with your application"/></div>
       {submitted ? (
         <section className="rounded-2xl border bg-white p-8">
           <h2 className="text-2xl font-semibold">Application received</h2>

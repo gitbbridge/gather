@@ -1,5 +1,6 @@
 "use client";
 
+import ModuleAssistant from "@/components/module-assistant";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
@@ -246,7 +247,7 @@ export default function TicketsClient({
     return <Empty text="Loading ticket workspace…" loading />;
   return (
     <main className="min-h-screen bg-[#f5f8f6]">
-      <Toaster richColors />
+      <Toaster richColors /><div className="flex justify-end bg-white p-4"><ModuleAssistant selection={{module:"tickets",organizationId,auctionId}}/></div>
       <header className="border-b bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
           <Link

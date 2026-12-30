@@ -1,4 +1,5 @@
 "use client";
+import ModuleAssistant from "@/components/module-assistant";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
@@ -213,7 +214,7 @@ export default function DirectOffersClient({
   if (!data) return <Empty text="Loading Give Holidays offers…" loading />;
   return (
     <main className="min-h-screen bg-[#f5f8f6]">
-      <Toaster richColors />
+      <Toaster richColors /><div className="flex justify-end bg-white p-4"><ModuleAssistant selection={{module:"direct_offers",organizationId}}/></div>
       <header className="border-b bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
           <a

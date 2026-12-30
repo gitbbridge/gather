@@ -1,5 +1,6 @@
 'use client';
 
+import ModuleAssistant from "@/components/module-assistant";
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Download, LoaderCircle, Printer, ReceiptText, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -54,7 +55,7 @@ export default function SettlementClient({ auctionId }: { auctionId: string }) {
     ['Travel supplier costs', s.travelSupplierCostsCents], ['Give Holidays markup', s.travelMarkupCents], ['Net proceeds to nonprofit', s.netProceedsCents],
   ] as const;
   return <main className="min-h-screen bg-[#f8faf9] px-4 py-6 print:bg-white sm:px-7 lg:px-10">
-    <Toaster richColors />
+    <Toaster richColors /><div className="mb-5 flex justify-end"><ModuleAssistant selection={{module:"finance",auctionId}}/></div>
     <div className="mx-auto max-w-[1500px]">
       <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div><a href={`/admin?auction=${encodeURIComponent(auctionId)}`} className="inline-flex items-center gap-2 text-sm text-muted-foreground print:hidden"><ArrowLeft size={15}/>Auction dashboard</a><p className="eyebrow mt-6 text-muted-foreground">EVENT SETTLEMENT</p><h1 className="mt-2 text-3xl font-semibold tracking-tight">{data.auction.name}</h1><p className="mt-2 text-muted-foreground">A verified view of what the auction raised, what was collected, and what the nonprofit receives.</p></div>

@@ -373,3 +373,31 @@ export const eventTaskActivity = sqliteTable('event_task_activity', {
   taskId: text('task_id').notNull().references(()=>eventTasks.id), actorId: text('actor_id').notNull(),
   action: text('action').notNull(), detail: text('detail').notNull(), createdAt: integer('created_at').notNull(),
 },t=>[index('idx_event_task_activity').on(t.auctionId,t.createdAt)]);
+
+export const aiMonthlyUsage = sqliteTable('ai_monthly_usage', {
+  period: text('period').notNull(), scopeKey: text('scope_key').notNull(),
+  limitMicros: integer('limit_micros').notNull(), usedMicros: integer('used_micros').notNull().default(0),
+  requests: integer('requests').notNull().default(0), updatedAt: integer('updated_at').notNull(),
+},t=>[primaryKey({columns:[t.period,t.scopeKey]})]);
+export const aiTextRequests = sqliteTable('ai_text_requests', {
+  id: text('id').primaryKey(), period: text('period').notNull(), scopeKey: text('scope_key').notNull(),
+  module: text('module').notNull(), createdBy: text('created_by').notNull(), fingerprint: text('fingerprint').notNull(),
+  contextHash: text('context_hash').notNull(), status: text('status').notNull(),
+  reservedMicros: integer('reserved_micros').notNull(), chargedMicros: integer('charged_micros').notNull(),
+  output: text('output'), usage: text('usage'), providerRequestId: text('provider_request_id'),
+  createdAt: integer('created_at').notNull(), updatedAt: integer('updated_at').notNull(),
+},t=>[index('idx_ai_requests_cache').on(t.createdBy,t.scopeKey,t.fingerprint,t.createdAt),index('idx_ai_requests_usage').on(t.period,t.scopeKey,t.status)]);
+export const aiUsageEvents = sqliteTable('ai_usage_events', {
+  id: text('id').primaryKey(),requestId: text('request_id').notNull().references(()=>aiTextRequests.id),
+  action: text('action').notNull(),detail: text('detail').notNull(),createdAt: integer('created_at').notNull(),
+},t=>[index('idx_ai_usage_events').on(t.requestId,t.createdAt)]);
+
+export const aiControls = sqliteTable('ai_controls', {
+  key: text('key').primaryKey(), enabled: integer('enabled').notNull().default(1),
+  monthlyLimitCents: integer('monthly_limit_cents'), revision: integer('revision').notNull().default(1),
+  updatedBy: text('updated_by'), updatedAt: integer('updated_at').notNull(),
+});
+export const aiControlAudit = sqliteTable('ai_control_audit', {
+  id: text('id').primaryKey(), actorId: text('actor_id').notNull(), controlKey: text('control_key').notNull(),
+  previousState: text('previous_state').notNull(), nextState: text('next_state').notNull(),createdAt: integer('created_at').notNull(),
+});

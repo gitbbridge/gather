@@ -1,3 +1,4 @@
+import ModuleAssistant from "@/components/module-assistant";
 import Image from "next/image";
 import { requireAppUser } from "@/lib/auth";
 import { isPlatformAdmin } from "@/lib/platform-admin";
@@ -90,7 +91,8 @@ export default async function CatalogueReview() {
                       ))}
                     </details>
                   )}
-                  <ProductPhotoAssistant
+                  <ModuleAssistant selection={{module:"supplier",supplierId:"jewels-with-a-purpose",sku:row.sku}} label="Improve this listing with AI"/>
+                <ProductPhotoAssistant
                     supplierId="jewels-with-a-purpose"
                     sku={row.sku}
                     title={row.title}

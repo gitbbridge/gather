@@ -1,4 +1,5 @@
 "use client";
+import ModuleAssistant from "@/components/module-assistant";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
@@ -201,7 +202,7 @@ export default function EmailReceiptsClient({
   const color = data.organization.accent_color || "#175b47";
   return (
     <main className="min-h-screen bg-[#f4f7f5]">
-      <Toaster richColors />
+      <Toaster richColors /><div className="flex justify-end bg-white p-4"><ModuleAssistant selection={{module:"messages",organizationId,...(auctionId!=="organization"?{auctionId}:{})}}/></div>
       <header className="border-b bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
           <a

@@ -1,4 +1,5 @@
 "use client";
+import ModuleAssistant from "@/components/module-assistant";
 import Image from "next/image";
 import ProductPhotoAssistant from "@/components/marketplace/product-photo-assistant";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
@@ -835,6 +836,7 @@ export default function VendorPortal() {
       }
       description="Manage your collections, inventory, reservations, fulfillment and supplier settlement."
     >
+      {selectedId&&<div className="mb-5 flex justify-end"><ModuleAssistant selection={{module:"supplier",supplierId:selectedId}}/></div>}
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <label className="min-w-64 font-medium">
           Inventory owner
@@ -1040,6 +1042,7 @@ export default function VendorPortal() {
                     />
                   )}
                   <h2 className="text-xl font-semibold">{body.title}</h2>
+                  <ModuleAssistant selection={{module:"supplier",supplierId:selectedId,recordId:row.id}} label="Improve this listing with AI"/>
                   {body.type === "physical" && (
                     <ProductPhotoAssistant
                       supplierId={selectedId}

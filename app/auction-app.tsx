@@ -1,4 +1,5 @@
 "use client";
+import ModuleAssistant from "@/components/module-assistant";
 import { useEffect, useState, useCallback, useRef } from "react";
 import {
   Heart,
@@ -592,6 +593,7 @@ export default function AuctionApp({
           </div>
         </header>
         <main className="mx-auto w-full max-w-[1550px] px-4 py-5 pb-28 sm:p-5 sm:pb-28 lg:p-9 lg:pb-10">
+          {data.owner&&data.id&&<div className="mb-5 flex justify-end"><ModuleAssistant selection={{module:view==="Manage items"?"items":view==="Nonprofit page"?"branding":"event_setup",auctionId:data.id}}/></div>}
           <div className="mb-5 flex items-start gap-2 text-sm leading-relaxed text-muted-foreground">
             <ShieldCheck className="mt-0.5 shrink-0" size={17} /> Private
             preview · Test activity only. No money is collected.

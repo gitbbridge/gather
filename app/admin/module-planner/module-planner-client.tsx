@@ -1,5 +1,6 @@
 "use client";
 
+import ModuleAssistant from "@/components/module-assistant";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   Activity, AlertTriangle, Archive, BarChart3, Blocks, Check, ChevronDown, Clipboard,
@@ -135,13 +136,13 @@ export default function ModulePlannerClient({ userName }: { userName: string }) 
           </nav>
           <div className="mt-8 border-t border-[#e0e8e3] pt-5 text-xs text-[#657a6f]">
             <p className="font-semibold text-[#173e32]">Signed in as</p><p className="mt-1 truncate">{userName}</p>
-            <a href="/testing" className="mt-4 flex items-center gap-2 font-semibold text-[#175b47]"><TestTube2 size={14} /> Testing Center</a>
+            <a href="/admin/ai-usage" className="mt-4 flex min-h-11 items-center font-semibold text-[#175b47]">AI usage &amp; costs</a><a href="/testing" className="mt-4 flex items-center gap-2 font-semibold text-[#175b47]"><TestTube2 size={14} /> Testing Center</a>
             <a href="/admin" className="mt-3 flex items-center gap-2 font-semibold text-[#175b47]"><LayoutDashboard size={14} /> Organizer dashboard</a>
             <a href="/auth/signout?return_to=%2F" className="mt-3 flex items-center gap-2 font-semibold text-[#8a4741]"><LogOut size={14} /> Sign out</a>
           </div>
         </aside>
         {mobileNav && <button aria-label="Close navigation" className="fixed inset-0 z-40 bg-black/30 lg:hidden" onClick={() => setMobileNav(false)} />}
-        <main className="min-w-0 flex-1 px-4 pb-16 sm:px-6 lg:px-8">
+        <main className="min-w-0 flex-1 px-4 pb-16 sm:px-6 lg:px-8"><div className="flex justify-end py-4"><ModuleAssistant selection={{module:"module_planner"}}/></div>
           <header className="mx-auto flex h-16 max-w-7xl items-center justify-between border-b border-[#dce5e0]">
             <div className="flex items-center gap-3"><button className="rounded-lg border bg-white p-2 lg:hidden" onClick={() => setMobileNav(true)} aria-label="Open navigation"><Menu size={18} /></button><span className="text-sm text-[#6f8379]">Internal product planning</span></div>
             <span className="rounded-full border border-[#d6e3db] bg-white px-3 py-1.5 text-xs font-semibold"><ShieldCheck className="mr-1 inline" size={13} /> Admin only</span>
