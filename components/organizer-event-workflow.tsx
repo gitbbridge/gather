@@ -53,6 +53,7 @@ export function OrganizerEventWorkflow({
       >
         Plan event day
       </Link>
+      <Link href={`/admin/event-features?auction=${encodeURIComponent(auctionId)}`} className="mt-3 flex min-h-12 items-center justify-center rounded-lg border px-4 font-semibold text-[#175b47]">Explore event features</Link>
       <ul className="mt-5 space-y-2">
         {workflow.checks.map((check) => (
           <li key={check.id}>
