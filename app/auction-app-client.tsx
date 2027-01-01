@@ -1,12 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { WorkspaceLoading } from "@/components/workspace-loading";
 
 const AuctionApp = dynamic(() => import("@/app/auction-app"), {
   ssr: false,
-  loading: () => (
-    <main className="min-h-screen bg-[#f8faf9]" aria-busy="true" />
-  ),
+  loading: () => <WorkspaceLoading/>,
 });
 
 export default AuctionApp;

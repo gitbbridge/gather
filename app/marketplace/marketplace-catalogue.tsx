@@ -1,5 +1,6 @@
 "use client";
 import ModuleAssistant from "@/components/module-assistant";
+import { WorkspaceLoading } from "@/components/workspace-loading";
 import { OrganizerLayoutContext, StandaloneModuleHeader } from "@/components/organizer-module";
 import Image from "next/image";
 import { useCallback, useContext, useEffect, useState } from "react";
@@ -81,6 +82,7 @@ export default function MarketplaceCatalogue({
   const [tab, setTab] = useState("Catalogue");
   const [collectionId, setCollectionId] = useState("");
   const [error, setError] = useState("");
+  const [loaded, setLoaded] = useState(false);
   const [message, setMessage] = useState("");
   const [product, setProduct] = useState<Product | null>(null);
   const [offer, setOffer] = useState<Offer | null>(null);
@@ -108,6 +110,7 @@ export default function MarketplaceCatalogue({
     };
     if (!response.ok) throw Error(body.error);
     setCatalogue(body);
+    setLoaded(true);
     if (signedIn && !directory) {
       const response = await fetch(
         `/api/marketplace?scope=portal${nonprofitId ? `&nonprofit=${encodeURIComponent(nonprofitId)}` : ""}`,
@@ -207,6 +210,7 @@ export default function MarketplaceCatalogue({
       setBusy(false);
     }
   }
+  if (organizerLayout && !loaded && !error) return <WorkspaceLoading/>;
   return (
     <MarketplaceLayout
       title={

@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { eventFeatures, featureHref, type EventFeatureId, type FeatureConfiguration } from "@/lib/event-features";
+import { WorkspaceLoading } from "@/components/workspace-loading";
 
 type Workspace = { config:FeatureConfiguration|null; error:string; loading:boolean; saving:boolean; refresh:()=>void; choose:(id:EventFeatureId,enabled:boolean)=>Promise<void> };
 const FeatureContext=createContext<Workspace|null>(null);
@@ -32,9 +33,9 @@ export function EventFeatureExplorer({auctionId,organizationId}:{auctionId:strin
   const visible=eventFeatures.filter(f=>`${f.label} ${f.nav} ${f.description} ${f.setup} ${f.group}`.toLowerCase().includes(search.toLowerCase()));
   const button="inline-flex min-h-12 items-center justify-center rounded-lg border bg-white px-4 py-2 font-semibold text-[#175b47] disabled:opacity-50";
   async function toggle(id:EventFeatureId,enabled:boolean,label:string){setMessage("");try{await choose(id,enabled);setMessage(enabled?`${label} added to this auction’s workspace.`:`${label} hidden from this auction’s menu. Its data and settings are unchanged.`);}catch{/* The provider displays the saved error. */}}
+  if(loading)return <WorkspaceLoading/>;
   return <div className="mx-auto max-w-6xl space-y-6"><header><p className="text-sm font-semibold text-[#175b47]">Build the event you need</p><h1 className="mt-2 text-3xl font-semibold">Explore event features</h1><p className="mt-3 max-w-3xl text-base leading-7 text-muted-foreground">Start with event details, items, your auction page and payments. Add the tools that fit your plans. You can return here whenever those plans change.</p></header>
     <div className="rounded-xl border border-[#cde0d3] bg-[#edf4ef] p-5"><h2 className="font-semibold">Your choices organize the workspace</h2><p className="mt-2 text-base leading-7">Adding a tool puts it in this auction’s menu. It does not publish anything, enable ticket sales, send messages or start live bidding. Hiding a tool only changes the menu; its records and configuration stay in place.</p><p className="mt-2 text-base leading-7">Tools already used by this event stay visible. Optional tools do not add requirements to your launch checklist.</p></div>
-    {loading&&<p role="status">Loading this auction’s choices…</p>}
     {error&&<div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4"><p>{error}</p><button type="button" className={`${button} mt-3`} onClick={refresh}>Refresh choices</button></div>}
     {config?.usageUnavailable&&<p role="status" className="rounded-lg border bg-amber-50 p-4">Some event setup could not be checked. The menu is showing all tools so nothing you may need disappears.</p>}
     {message&&<p role="status" className="rounded-lg border bg-green-50 p-4">{message}</p>}

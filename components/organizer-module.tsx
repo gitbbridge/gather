@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useContext, type ReactNode } from "react";
 export const OrganizerLayoutContext = createContext(false);
+export const OrganizerPageLabelContext = createContext("workspace");
 function embeddedClasses(className="") {
   const retained=className.split(/\s+/).filter(token=>!/(^|:)(mx-auto|max-w-|min-h-screen|h-dvh|p[xy]?-|bg-\[)/.test(token));
   return `w-full min-w-0 ${retained.join(" ")}`;

@@ -1,4 +1,5 @@
 "use client";
+import {WorkspaceLoading} from "@/components/workspace-loading";
 import { OrganizerModule, StandaloneModuleHeader, OrganizerModuleBody } from "@/components/organizer-module";
 
 import { useCallback, useEffect, useState } from "react";
@@ -59,6 +60,7 @@ export default function SecurityClient({ supabaseConfig }: { supabaseConfig: Sup
     finally { setBusy(false); }
   };
 
+  if(loading)return <WorkspaceLoading label="Loading security center…"/>;
   return <OrganizerModule className="min-h-screen bg-[#f4f8f5]"><Toaster richColors/>
     <StandaloneModuleHeader className="border-b bg-white"><OrganizerModuleBody className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4"><Link href="/admin" className="flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft size={15}/>Dashboard</Link><span className="text-2xl font-semibold text-[#175b47]">gather<span className="text-[#78a68b]">.</span></span></OrganizerModuleBody></StandaloneModuleHeader>
     <OrganizerModuleBody className="mx-auto max-w-6xl px-5 py-9"><p className="eyebrow text-muted-foreground">ACCOUNT PROTECTION</p><h1 className="mt-2 text-3xl font-semibold">Gather Security Center</h1><p className="mt-2 max-w-2xl leading-7 text-muted-foreground">Protect organizer access and review the controls that safeguard auction, supporter, and payment records.</p>

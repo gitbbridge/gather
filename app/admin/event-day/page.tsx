@@ -1,3 +1,4 @@
+import { OrganizerPageFrame } from "@/components/organizer-page-frame";
 import { requireAppUser } from "@/lib/auth";
 import EventDayClient from "./event-day-client";
 export const dynamic = "force-dynamic";
@@ -11,5 +12,5 @@ export default async function EventDayPage({
   await requireAppUser(
     `/admin/event-day?auction=${encodeURIComponent(auction)}`,
   );
-  return <EventDayClient auctionId={auction} />;
+  return <OrganizerPageFrame params={{auction}} activeItem="Event day"><EventDayClient auctionId={auction}/></OrganizerPageFrame>;
 }

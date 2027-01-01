@@ -1,3 +1,4 @@
+import { OrganizerPageFrame } from "@/components/organizer-page-frame";
 import { requireAppUser } from "@/lib/auth";
 import CrmClient from "./crm-client";
 
@@ -10,5 +11,5 @@ export default async function CrmPage({ searchParams }: { searchParams: Promise<
   if (params.auction) query.set("auction", params.auction);
   if (params.view) query.set("view", params.view);
   await requireAppUser(`/admin/crm?${query.toString()}`);
-  return <CrmClient organizationId={params.organization || ""} auctionId={params.auction || ""} initialView={params.view === "opportunities" ? "opportunities" : params.view === "reports" ? "reports" : "contacts"}/>;
+  return <OrganizerPageFrame params={params} activeItem="Donor CRM" workspace="emailMarketing"><CrmClient organizationId={params.organization || ""} auctionId={params.auction || ""} initialView={params.view === "opportunities" ? "opportunities" : params.view === "reports" ? "reports" : "contacts"}/></OrganizerPageFrame>;
 }

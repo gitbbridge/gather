@@ -1,4 +1,6 @@
 "use client";
+import {OrganizerModule} from "@/components/organizer-module";
+import {WorkspaceLoading} from "@/components/workspace-loading";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { OrganizerShell } from "@/components/organizer-shell";
@@ -115,7 +117,7 @@ export default function FinancialReportPanel({
   const reportUrl = `/admin/financial-report?auction=${encodeURIComponent(auctionId)}`;
   if (!auctionId)
     return (
-      <main className="mx-auto max-w-xl p-8">
+      <OrganizerModule className="mx-auto max-w-xl p-8">
         <h1 className="text-2xl font-semibold">Choose an event</h1>
         <p className="mt-3">
           Open Financial reports from your organizer dashboard.
@@ -123,8 +125,9 @@ export default function FinancialReportPanel({
         <Link className={`${button} mt-5`} href="/admin">
           My events
         </Link>
-      </main>
+      </OrganizerModule>
     );
+  if (!error && (!data || data.scope !== scope || data.event.id !== auctionId)) return <WorkspaceLoading/>;
   if (!data || data.scope !== scope || data.event.id !== auctionId)
     return (
       <section className="rounded-xl border bg-white p-5">

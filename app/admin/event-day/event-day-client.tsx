@@ -1,4 +1,5 @@
 "use client";
+import {WorkspaceLoading} from "@/components/workspace-loading";
 import Link from "next/link";
 import FulfillmentProgress from "@/components/fulfillment-progress";
 import { ContextHelp, HelpFieldLabel, RunSheetPageHelp } from "@/components/contextual-help";
@@ -139,6 +140,7 @@ export default function EventDayClient({ auctionId }: { auctionId: string }) {
         </Link>
       </div>
     );
+  if (!error && (!data || data.event.id !== auctionId)) return <WorkspaceLoading/>;
   if (!data || data.event.id !== auctionId)
     return (
       <div className="mx-auto max-w-xl p-8">

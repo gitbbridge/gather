@@ -1,4 +1,5 @@
 "use client";
+import {WorkspaceLoading} from "@/components/workspace-loading";
 import { OrganizerModule, StandaloneModuleHeader, OrganizerModuleBody } from "@/components/organizer-module";
 import ModuleAssistant from "@/components/module-assistant";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -512,6 +513,8 @@ function Empty({
   actionLabel?: string;
   onAction?: () => void;
 }) {
+ if(loading)return <WorkspaceLoading/>;
+
   return (
     <OrganizerModule className="grid min-h-screen place-items-center bg-[#f4f7f5] p-6">
       <div className="rounded-2xl border bg-white p-8 text-center text-muted-foreground">

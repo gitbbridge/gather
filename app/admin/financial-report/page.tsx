@@ -1,3 +1,4 @@
+import { OrganizerPageFrame } from "@/components/organizer-page-frame";
 import { requireAppUser } from "@/lib/auth";
 import FinancialReportPanel from "@/components/financial-report-panel";
 export const dynamic = "force-dynamic";
@@ -12,9 +13,9 @@ export default async function FinancialReportPage({
     `/admin/financial-report?auction=${encodeURIComponent(auction)}&scope=${scope === "organization" ? "organization" : "event"}`,
   );
   return (
-    <FinancialReportPanel
+    <OrganizerPageFrame params={{auction}} activeItem="Financial reports"><FinancialReportPanel
       auctionId={auction}
       initialScope={scope === "organization" ? "organization" : "event"}
-    />
+    /></OrganizerPageFrame>
   );
 }

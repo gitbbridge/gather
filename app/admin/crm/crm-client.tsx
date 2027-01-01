@@ -1,4 +1,6 @@
 "use client";
+import {OrganizerModule} from "@/components/organizer-module";
+import {WorkspaceLoading} from "@/components/workspace-loading";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BarChart3, Check, ChevronLeft, ChevronRight, CircleDollarSign, ClipboardCheck, Download, FileUp, HeartHandshake, Home, LoaderCircle, Mail, Merge, Plus, Search, Target, Users, X } from "lucide-react";
@@ -54,5 +56,7 @@ function Card({title,children}:{title:string;children:React.ReactNode}){return <
 function Field({label,children}:{label:string;children:React.ReactNode}){return <label className="block"><span className="mb-2 block text-sm font-semibold text-[#315348]">{label}</span>{children}</label>}
 function Value({label,value}:{label:string;value:string}){return <div><dt className="text-xs text-[#71837c]">{label}</dt><dd className="mt-1 font-medium">{value}</dd></div>}
 function Pill({children}:{children:React.ReactNode}){return <span className="inline-flex rounded-full bg-[#e8f2ed] px-2.5 py-1 text-xs font-semibold text-[#17634c]">{children}</span>}
-function Empty({title,copy,loading=false}:{title:string;copy:string;loading?:boolean}){return <main className="grid min-h-screen place-items-center bg-[#f8faf9] p-6"><div className="max-w-lg rounded-2xl border bg-white p-8 text-center">{loading?<LoaderCircle className="mx-auto animate-spin text-[#17634c]"/>:<Users className="mx-auto text-[#17634c]"/>}<h1 className="mt-4 text-2xl font-semibold">{title}</h1><p className="mt-2 text-[#697c74]">{copy}</p></div></main>}
+function Empty({title,copy,loading=false}:{title:string;copy:string;loading?:boolean}){
+ if(loading)return <WorkspaceLoading/>;
+return <OrganizerModule className="grid min-h-screen place-items-center bg-[#f8faf9] p-6"><div className="max-w-lg rounded-2xl border bg-white p-8 text-center">{loading?<LoaderCircle className="mx-auto animate-spin text-[#17634c]"/>:<Users className="mx-auto text-[#17634c]"/>}<h1 className="mt-4 text-2xl font-semibold">{title}</h1><p className="mt-2 text-[#697c74]">{copy}</p></div></OrganizerModule>}
 function dataSafe(value:unknown,key:string){return String((value as Record<string,unknown>)[key]||"")}

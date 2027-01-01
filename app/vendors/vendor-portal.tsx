@@ -1,4 +1,5 @@
 "use client";
+import {WorkspaceLoading} from "@/components/workspace-loading";
 import ModuleAssistant from "@/components/module-assistant";
 import Image from "next/image";
 import ProductPhotoAssistant from "@/components/marketplace/product-photo-assistant";
@@ -793,7 +794,7 @@ export default function VendorPortal() {
   if (!data)
     return (
       <MarketplaceLayout title="Vendor Portal">
-        <p role="status">{error || "Loading your supplier workspace…"}</p>
+        {error?<p role="alert">{error}</p>:<WorkspaceLoading inline label="Loading your supplier workspace…"/>}
       </MarketplaceLayout>
     );
   const product = editing

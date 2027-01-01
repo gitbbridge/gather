@@ -1,4 +1,5 @@
 "use client";
+import {WorkspaceLoading} from "@/components/workspace-loading";
 import { useEffect, useState } from "react";
 import { AdminDashboard } from "@/components/tailwind-ui/admin-dashboard";
 import { money } from "@/lib/auction";
@@ -125,12 +126,8 @@ export default function AdminClient() {
         </div>
       </div>
     );
-  if (!data)
-    return (
-      <div className="p-10 text-muted-foreground">
-        Loading your admin workspace…
-      </div>
-    );
+  if (!data || selectedAuctionId && data.id !== selectedAuctionId)
+    return <WorkspaceLoading/>;
   if (data.demo || !data.id)
     return (
       <div className="mx-auto max-w-2xl p-8">

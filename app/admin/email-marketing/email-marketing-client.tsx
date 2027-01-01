@@ -1,4 +1,6 @@
 "use client";
+import {OrganizerModule} from "@/components/organizer-module";
+import {WorkspaceLoading} from "@/components/workspace-loading";
 /* eslint-disable @next/next/no-img-element */
 
 import { useCallback, useEffect, useState } from "react";
@@ -168,7 +170,9 @@ function ListHealth({ health }: { health: Payload["listHealth"] }) { return <art
 function Status({ status }: { status: string }) { const tone = status === "completed" || status === "active" || status === "verified" ? "bg-emerald-100 text-emerald-800" : status === "scheduled" || status === "sending" ? "bg-blue-100 text-blue-800" : status === "failed" || status === "complained" ? "bg-red-100 text-red-800" : "bg-slate-100 text-slate-700"; return <span className={`rounded-full px-3 py-1 text-xs font-semibold ${tone}`}>{humanize(status)}</span>; }
 function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block"><span className="mb-2 block text-sm font-semibold text-[#315348]">{label}</span>{children}</label>; }
 function EmptyInline({ title, copy }: { title: string; copy: string }) { return <div className="py-12 text-center"><BarChart3 className="mx-auto text-[#8ba097]"/><h3 className="mt-3 font-semibold">{title}</h3><p className="mx-auto mt-2 max-w-lg text-sm text-[#71837c]">{copy}</p></div>; }
-function EmptyState({ title, copy, loading = false }: { title: string; copy: string; loading?: boolean }) { return <main className="grid min-h-screen place-items-center bg-[#f8faf9] p-6"><div className="max-w-lg rounded-2xl border bg-white p-8 text-center shadow-sm">{loading ? <LoaderCircle className="mx-auto animate-spin text-[#17634c]"/> : <Mail className="mx-auto text-[#17634c]"/>}<h1 className="mt-4 text-2xl font-semibold">{title}</h1><p className="mt-2 leading-6 text-[#697c74]">{copy}</p><a className={`${primaryButton} mt-6`} href="/admin">Return to organizer dashboard</a></div></main>; }
+function EmptyState({ title, copy, loading = false }: { title: string; copy: string; loading?: boolean }) {
+ if(loading)return <WorkspaceLoading/>;
+ return <OrganizerModule className="grid min-h-screen place-items-center bg-[#f8faf9] p-6"><div className="max-w-lg rounded-2xl border bg-white p-8 text-center shadow-sm">{loading ? <LoaderCircle className="mx-auto animate-spin text-[#17634c]"/> : <Mail className="mx-auto text-[#17634c]"/>}<h1 className="mt-4 text-2xl font-semibold">{title}</h1><p className="mt-2 leading-6 text-[#697c74]">{copy}</p><a className={`${primaryButton} mt-6`} href="/admin">Return to organizer dashboard</a></div></OrganizerModule>; }
 function humanize(value: string) { return value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase()); }
 function titleFor(view: View) { return ({ campaigns: "Email Campaigns", audiences: "Audiences", opportunities: "Opportunities", automations: "Automations", templates: "Templates", reports: "Email Reports" })[view]; }
 function copyFor(view: View) { return ({ campaigns: "Plan, segment, and send high-impact email campaigns to grow attendance, revenue, and engagement.", audiences: "Build transparent CRM segments while respecting consent, suppressions, and deliverability.", opportunities: "See fundraiser activity that can be reliably associated with a campaign.", automations: "Prepare repeatable invitation, reminder, auction, and stewardship workflows.", templates: "Start quickly with responsive, fundraising-specific email layouts.", reports: "Measure delivery, estimated engagement, unsubscribes, and reliable opportunities." })[view]; }

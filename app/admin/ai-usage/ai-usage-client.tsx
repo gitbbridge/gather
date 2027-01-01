@@ -1,4 +1,5 @@
 "use client";
+import {WorkspaceLoading} from "@/components/workspace-loading";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { assistantModules, type AssistantModule } from "@/lib/module-assistant";
@@ -460,7 +461,7 @@ export default function AiUsageClient() {
             </section>
           </>
         ) : !error ? (
-          <p role="status">Loading AI usage…</p>
+          <WorkspaceLoading inline label="Loading AI usage…"/>
         ) : null}
       </div>
     </main>

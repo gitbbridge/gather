@@ -30,6 +30,8 @@ These instructions apply to all work in this repository and must be followed for
 - Modules shared with public or bidder routes use the organizer module wrappers so their standalone layouts remain intact. Public marketing, bidder pages, vendor workspaces, and full-screen stage displays retain their appropriate layouts.
 - Carry the selected auction and nonprofit through navigation. Nonprofit profile settings live at `/admin/settings`; event settings remain distinct.
 - Review changed organizer screens at desktop and mobile sizes, including navigation, loading states, and page-specific actions.
+- Use the shared breadcrumb header in `OrganizerShell` on every organizer screen. Resolve the organizer frame on the server before client data loads, and avoid duplicate module headers.
+- Page transitions and initial data/code loading use `WorkspaceLoading`: the closeout-style spinning circle and a message naming the destination. Keep the header and sidebar visible; never render demo data while a real event loads.
 
 ## Change discipline
 

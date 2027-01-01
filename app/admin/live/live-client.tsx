@@ -1,4 +1,5 @@
 "use client";
+import {WorkspaceLoading} from "@/components/workspace-loading";
 import { OrganizerModule, StandaloneModuleHeader, OrganizerModuleBody } from "@/components/organizer-module";
 import ModuleAssistant from "@/components/module-assistant";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -45,5 +46,7 @@ export default function LiveClient({ auctionId }: { auctionId: string }) {
 }
 
 function Check({ok,label}:{ok:boolean;label:string}){return <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${ok?'bg-emerald-50 text-emerald-800':'bg-amber-50 text-amber-800'}`}>{ok?'✓':'!'} {label}</span>}
-function Empty({text,loading}:{text:string;loading?:boolean}){return <OrganizerModule className="grid min-h-screen place-items-center bg-[#f4f8f5]"><div className="flex items-center gap-3 text-muted-foreground">{loading&&<LoaderCircle className="animate-spin" size={18}/>} {text}</div></OrganizerModule>}
+function Empty({text,loading}:{text:string;loading?:boolean}){
+ if(loading)return <WorkspaceLoading/>;
+return <OrganizerModule className="grid min-h-screen place-items-center bg-[#f4f8f5]"><div className="flex items-center gap-3 text-muted-foreground">{loading&&<LoaderCircle className="animate-spin" size={18}/>} {text}</div></OrganizerModule>}
 function EmptyCard({title,text}:{title:string;text:string}){return <div className="p-10 text-center"><h3 className="font-semibold">{title}</h3><p className="mt-2 text-sm text-muted-foreground">{text}</p></div>}
