@@ -1,4 +1,5 @@
 "use client";
+import {WorkspaceLoading} from "@/components/workspace-loading";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, CreditCard, Heart, Leaf, LoaderCircle, LockKeyhole, ReceiptText, ShieldCheck } from "lucide-react";
@@ -193,5 +194,6 @@ function Metric({ label, value, icon }: { label: string; value: string; icon: Re
 }
 
 function PortalMessage({ title, text, loading = false }: { title: string; text: string; loading?: boolean }) {
+ if(loading)return <WorkspaceLoading label="Loading your sponsor portal…"/>;
   return <main className="grid min-h-screen place-items-center bg-[#f6f8f6] px-5"><section className="max-w-md rounded-2xl border bg-white p-8 text-center"><span className="mx-auto grid size-12 place-items-center rounded-full bg-[#eaf3ed] text-[#175b47]">{loading ? <LoaderCircle className="animate-spin" /> : <ShieldCheck />}</span><h1 className="mt-5 text-2xl font-semibold">{title}</h1><p className="mt-3 text-sm leading-6 text-muted-foreground">{text}</p></section></main>;
 }

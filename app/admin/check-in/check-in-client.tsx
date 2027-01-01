@@ -1,4 +1,6 @@
 "use client";
+import {OrganizerModule} from "@/components/organizer-module";
+import {WorkspaceLoading} from "@/components/workspace-loading";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { OrganizerShell } from "@/components/organizer-shell";
 import type { AdmissionRoster, AdmissionRow } from "@/lib/admissions";
@@ -58,6 +60,7 @@ export default function CheckInClient({ auctionId }: { auctionId: string }) {
   }
   const start = (ticket: AdmissionRow, action: Pending["action"], correction = "") => void submit({ ticket, action, reason: correction, requestKey: crypto.randomUUID() });
   const disabled = busy || loading || !!pending;
+  if (auctionId && !data && loading && !error) return <WorkspaceLoading/>;
   const content = <div className="mx-auto max-w-6xl space-y-6">
     <header><p className="text-sm font-semibold text-[#175b47]">Event-day operations</p><h1 className="mt-2 text-3xl font-semibold">Guest check-in</h1>
       <p className="mt-3 text-muted-foreground">Find an admission, confirm the guest’s name, then select Check in. Group orders have a separate admission for each guest.</p>
@@ -88,5 +91,5 @@ export default function CheckInClient({ auctionId }: { auctionId: string }) {
       </>}
     </>}
   </div>;
-  return data ? <OrganizerShell auctionId={auctionId} auctionName={data.event.name} organizationId={data.event.organizationId} organizationName={data.event.organizationName} nonprofitSlug={data.event.slug} activeItem="Guest check-in">{content}</OrganizerShell> : <main className="min-h-screen bg-[#f8faf9] p-6">{content}</main>;
+  return data ? <OrganizerShell auctionId={auctionId} auctionName={data.event.name} organizationId={data.event.organizationId} organizationName={data.event.organizationName} nonprofitSlug={data.event.slug} activeItem="Guest check-in">{content}</OrganizerShell> : <OrganizerModule className="min-h-screen bg-[#f8faf9] p-6">{content}</OrganizerModule>;
 }

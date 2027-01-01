@@ -1,9 +1,10 @@
 'use client';
+import {WorkspaceLoading} from "@/components/workspace-loading";
 import { OrganizerModule, StandaloneModuleHeader, OrganizerModuleBody } from "@/components/organizer-module";
 
 import ModuleAssistant from "@/components/module-assistant";
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Download, LoaderCircle, Printer, ReceiptText, Search } from 'lucide-react';
+import { ArrowLeft, Download, Printer, ReceiptText, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { EventSettlement, SettlementLedgerRow } from '@/lib/settlement';
@@ -36,7 +37,7 @@ export default function SettlementClient({ auctionId }: { auctionId: string }) {
   }), [data, search, payment, fulfillment, category]);
   if (!auctionId) return <Empty title="Choose an auction" copy="Open Event Settlement from an auction dashboard." />;
   if (error) return <Empty title="Settlement unavailable" copy={error} />;
-  if (!data) return <OrganizerModule className="grid min-h-screen place-items-center bg-[#f8faf9]"><div className="flex items-center gap-3 text-muted-foreground"><LoaderCircle className="animate-spin" />Building verified settlement…</div></OrganizerModule>;
+  if (!data) return <WorkspaceLoading/>;
   const s = data.summary;
   const resendReceipt = async (row: SettlementLedgerRow) => {
     if (!row.invoiceId || sendingReceipt) return;

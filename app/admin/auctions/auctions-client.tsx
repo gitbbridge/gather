@@ -1,4 +1,6 @@
 "use client";
+import {OrganizerModule} from "@/components/organizer-module";
+import {WorkspaceLoading} from "@/components/workspace-loading";
 
 import { useEffect, useState } from "react";
 import { ArrowRight, ArrowUpRight, ExternalLink, History } from "lucide-react";
@@ -38,11 +40,11 @@ export default function AuctionsClient() {
       .catch(() => setError("Past auctions could not be loaded. Please try again."));
   }, []);
 
-  if (error) return <main className="grid min-h-screen place-items-center p-6 text-red-700">{error}</main>;
-  if (!data) return <main className="p-10 text-muted-foreground">Loading past auctions…</main>;
+  if (error) return <OrganizerModule className="grid min-h-screen place-items-center p-6 text-red-700">{error}</OrganizerModule>;
+  if (!data) return <WorkspaceLoading/>;
 
   const auctions = (data.list || []).filter((auction) => auction.id !== data.id);
-  if (!data.nonprofit) return <main className="p-10">No nonprofit workspace is available.</main>;
+  if (!data.nonprofit) return <OrganizerModule className="p-10">No nonprofit workspace is available.</OrganizerModule>;
 
   return (
     <OrganizerShell

@@ -1,4 +1,6 @@
 "use client";
+import {OrganizerModule} from "@/components/organizer-module";
+import {WorkspaceLoading} from "@/components/workspace-loading";
 import { useCallback,useEffect,useState,useRef } from 'react';
 import { OrganizerShell } from '@/components/organizer-shell';
 import type { FulfillmentData,FulfillmentRow } from '@/lib/fulfillment-desk';
@@ -13,6 +15,7 @@ export default function FulfillmentClient({auctionId}:{auctionId:string}){
  async function submit(command:Command){if(lock.current)return;lock.current=true;setBusy(true);setError('');setNotice('');try{const response=await fetch('/api/fulfillment-desk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(command)});const body=await response.json() as {error?:string};if(response.status>=500){setPending(command);throw Error(body.error||'Outcome uncertain. Retry the same request.');}setPending(null);if(!response.ok){await load();setError(body.error||'Unable to update fulfillment.');return;}setSelection(null);setNote('');setTracking('');await load();setNotice('Fulfillment updated. The action is saved in the audit trail.');}catch(e){setPending(command);setError(e instanceof Error?e.message:'Outcome uncertain. Retry the same request.');}finally{setBusy(false);lock.current=false;}}
  const blocked=busy||loading||!!pending;
  const open=(row:FulfillmentRow,action:string)=>{setSelection({row,action});setNote('');setTracking('');};
+ if(auctionId&&!data&&loading&&!error)return <WorkspaceLoading/>;
  const content=<div className="mx-auto max-w-6xl space-y-6"><header><p className="text-sm font-semibold text-[#175b47]">Event closeout</p><h1 className="mt-2 text-3xl font-semibold">Winner pickup &amp; fulfillment</h1><p className="mt-3 text-muted-foreground">Confirm the winner and item at handoff. Payment is checked again when saving a release action. Refunds require review.</p><a className="mt-3 inline-block underline" href={`/admin/event-day?auction=${encodeURIComponent(auctionId)}`}>Back to event day</a></header>
  {!auctionId&&<p>Select an event from your organizer dashboard.</p>}{error&&<p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-900">{error}</p>}{notice&&<p role="status" className="rounded-lg border bg-emerald-50 p-4">{notice}</p>}
  {pending&&<div className="rounded-lg border bg-amber-50 p-4"><p>The outcome is uncertain. Check the record before releasing anything again.</p><button className={`${button} mt-3`} disabled={busy} onClick={()=>void submit(pending)}>Retry the same request</button></div>}
@@ -26,5 +29,5 @@ export default function FulfillmentClient({auctionId}:{auctionId:string}){
  <div className="flex gap-3"><button className={button} disabled={busy||loading||page<=1} onClick={()=>setPage(p=>p-1)}>Previous</button><button className={button} disabled={busy||loading||page*data.pageSize>=data.total} onClick={()=>setPage(p=>p+1)}>Next</button></div>
  <details className="rounded-xl border bg-white p-5"><summary className="cursor-pointer font-semibold">Recent fulfillment activity (latest 30)</summary><ul className="mt-4 space-y-3">{data.activity.map(event=><li key={event.id} className="border-t pt-3"><p>{event.title} · {event.action} · {new Date(event.occurred_at).toLocaleString()}</p>{event.note&&<p>{event.note}</p>}<p className="text-sm text-muted-foreground">Account {event.actor_id}</p></li>)}</ul>{!data.activity.length&&<p className="mt-3">No activity yet.</p>}</details></>}
  </div>;
- return data?<OrganizerShell auctionId={auctionId} auctionName={data.event.name} organizationId={data.event.organizationId} organizationName={data.event.organizationName} nonprofitSlug={data.event.slug} activeItem="Winner fulfillment">{content}</OrganizerShell>:<main className="min-h-screen bg-[#f8faf9] p-6">{content}</main>;
+ return data?<OrganizerShell auctionId={auctionId} auctionName={data.event.name} organizationId={data.event.organizationId} organizationName={data.event.organizationName} nonprofitSlug={data.event.slug} activeItem="Winner fulfillment">{content}</OrganizerShell>:<OrganizerModule className="min-h-screen bg-[#f8faf9] p-6">{content}</OrganizerModule>;
 }

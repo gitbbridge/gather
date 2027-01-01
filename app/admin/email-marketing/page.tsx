@@ -1,3 +1,4 @@
+import { OrganizerPageFrame } from "@/components/organizer-page-frame";
 import { requireAppUser } from "@/lib/auth";
 import EmailMarketingClient from "./email-marketing-client";
 
@@ -10,5 +11,5 @@ export default async function EmailMarketingPage({ searchParams }: { searchParam
   if (params.auction) query.set("auction", params.auction);
   if (params.view) query.set("view", params.view);
   await requireAppUser(`/admin/email-marketing?${query.toString()}`);
-  return <EmailMarketingClient organizationId={params.organization || ""} auctionId={params.auction || ""} initialView={params.view || "campaigns"}/>;
+  return <OrganizerPageFrame params={params} activeItem="Email Marketing" workspace="emailMarketing"><EmailMarketingClient organizationId={params.organization || ""} auctionId={params.auction || ""} initialView={params.view || "campaigns"}/></OrganizerPageFrame>;
 }

@@ -1,4 +1,5 @@
 "use client";
+import {WorkspaceLoading} from "@/components/workspace-loading";
 import { OrganizerModule, StandaloneModuleHeader, OrganizerModuleBody } from "@/components/organizer-module";
 
 import ModuleAssistant from "@/components/module-assistant";
@@ -848,6 +849,8 @@ function EmptyCard({ title, text }: { title: string; text: string }) {
   );
 }
 function Empty({ text, loading }: { text: string; loading?: boolean }) {
+ if(loading)return <WorkspaceLoading/>;
+
   return (
     <OrganizerModule className="grid min-h-screen place-items-center bg-[#f5f8f6]">
       <div className="text-center">

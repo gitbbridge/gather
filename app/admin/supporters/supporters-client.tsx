@@ -1,8 +1,9 @@
 'use client';
+import {WorkspaceLoading} from "@/components/workspace-loading";
 import { OrganizerModule, OrganizerModuleBody } from "@/components/organizer-module";
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Download, FileUp, LoaderCircle, Plus, Save, Search, Users } from 'lucide-react';
+import { ArrowLeft, Download, FileUp, Plus, Save, Search, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast, Toaster } from 'sonner';
@@ -64,7 +65,7 @@ export default function SupportersClient({organizationId,initialSearch}:{organiz
   const commitImport=async()=>{setBusy(true);try{const result=await post({action:'import',csv:importText,commit:true});toast.success(`${result.imported||0} supporter records imported`);setImportText('');setImportReview(null);load();}catch(reason){toast.error((reason as Error).message);}finally{setBusy(false);}};
   if(!organizationId)return <Empty title="Choose a nonprofit" copy="Open Supporters from an auction dashboard so Gather knows which nonprofit records to show."/>;
   if(error)return <Empty title="Supporters unavailable" copy={error}/>;
-  if(!data)return <OrganizerModule className="grid min-h-screen place-items-center bg-[#f8faf9]"><span className="flex gap-3 text-muted-foreground"><LoaderCircle className="animate-spin"/>Organizing supporter records…</span></OrganizerModule>;
+  if(!data)return <WorkspaceLoading/>;
   return <OrganizerModule className="min-h-screen bg-[#f8faf9] px-4 py-6 sm:px-7 lg:px-10"><Toaster richColors/><OrganizerModuleBody className="mx-auto max-w-[1450px]">
     <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div><a href="/admin" className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft size={15}/>Organizer dashboard</a><p className="eyebrow mt-6 text-muted-foreground">SUPPORTERS</p><h1 className="mt-2 text-3xl font-semibold">People who support {data.organization.name}</h1><p className="mt-2 text-muted-foreground">One private record for each supporter across every Gather auction.</p></div><div className="flex flex-wrap gap-2"><Button variant="outline" asChild><a href="/api/supporters?template=csv"><Download size={16}/>CSV template</a></Button><Button variant="outline" onClick={exportRows}><Download size={16}/>Export filtered</Button><Button onClick={()=>setShowAdd(value=>!value)}><Plus size={16}/>Add supporter</Button></div></header>
     <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><Metric label="Unique supporters" value={String(data.reporting.totalUniqueSupporters)}/><Metric label="Confirmed payments" value={money(data.reporting.totalConfirmedPaidCents)}/><Metric label="New supporters" value={String(data.reporting.newSupporters)}/><Metric label="Returning supporters" value={String(data.reporting.returningSupporters)}/></section>

@@ -2,6 +2,18 @@
 
 The organizer dashboard is the layout reference: a 284px desktop sidebar and a main column aligned with the shell padding. The mobile shell provides the same navigation in a closable menu.
 
+The shared white header follows the fundraiser breadcrumb reference: selected event, current screen, AI assistance, event messages, and an auction-preview link. Organizer controls retain their own meanings rather than opening bidder donation dialogs.
+
+## Page transitions
+
+`OrganizerPageFrame` resolves the authorized event on the server, before client modules fetch their data. An already-framed client module does not add a second shell. Existing direct module routes continue using `OrganizerRouteShell`.
+
+All initial organizer data and code loading uses `WorkspaceLoading`: a spinning circle in the closeout-style panel with a message naming the screen. The circle respects reduced-motion preferences and the message is a polite live status. Ordinary internal organizer links show the same treatment while navigation starts; modified clicks, new tabs, API downloads, authentication, bidder links, and external destinations retain normal behavior. Browser back/forward restoration clears the outgoing loading state.
+
+Real auction pages do not display the demo auction while data loads. Dashboard event changes also wait for the selected event before showing its figures. Supplier, sponsor, invoice, and AI-usage loading panels reuse the same component within their respective role layouts.
+
+Review the transition and loaded state for: overview, event details, items, travel experiences, event run sheet, guest check-in, fulfillment, auction-page editor, marketplace, CRM, supporter list/profile, email-marketing views, email receipts, payments, financial reports, tickets, sponsors, direct offers, live controls, closeout, past events, feature explorer, and nonprofit settings/security. Public marketing and full-screen event displays retain their distinct layouts.
+
 ## Shared components
 
 - `OrganizerShell` owns navigation, organization/event identity, assistant access, and main-column spacing.

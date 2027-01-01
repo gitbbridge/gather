@@ -1,5 +1,6 @@
 "use client";
 import ItemPhotoInput from "@/components/item-photo-input";
+import { WorkspaceLoading, WorkspaceState } from "@/components/workspace-loading";
 import CatalogueImport from "@/components/catalogue-import";
 import { catalogueWarnings } from "@/lib/catalogue";
 import { OrganizerAuctionFrame, OrganizerAuctionInset } from "@/components/organizer-auction-frame";
@@ -402,6 +403,8 @@ export default function AuctionApp({
     link.click();
     URL.revokeObjectURL(u);
   }
+  if (loading) return <WorkspaceLoading/>;
+  if (error && !data.id) return <WorkspaceState title="Unable to load this auction" description={error}><a href="/admin" className="mt-5 inline-flex min-h-11 items-center rounded-lg border px-4">Return to your events</a></WorkspaceState>;
   const organizerView = data.owner && !bidderMode && ["Overview", "Manage items", "Nonprofit page", "Settings"].includes(view);
   return (
     <OrganizerAuctionFrame enabled={organizerView} auctionId={data.id || id} auctionName={a.name} organizationId={data.nonprofit?.id || ""} organizationName={data.nonprofit?.name || a.organization} nonprofitSlug={data.nonprofit?.slug} activeItem={view === "Manage items" ? "Items" : view === "Settings" ? "Event details" : view === "Nonprofit page" ? "Settings" : "Overview"}><SidebarProvider className={organizerView ? "min-h-0" : undefined}>

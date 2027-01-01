@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast, Toaster } from "sonner";
 import Link from "next/link";
 import ModuleAssistant from "@/components/module-assistant";
+import { WorkspaceLoading, WorkspaceState } from "@/components/workspace-loading";
 
 type Message = {
   id: string;
@@ -43,6 +44,7 @@ export default function MessagesClient({
 }) {
   const organization = params.organization || "",
     [data, setData] = useState<Payload | null>(null),
+    [loadError, setLoadError] = useState(""),
     [selected, setSelected] = useState(params.conversation || ""),
     [body, setBody] = useState(params.body || ""),
     [search, setSearch] = useState(""),
@@ -65,7 +67,7 @@ export default function MessagesClient({
   useEffect(() => {
     // Loading remote state is the purpose of this effect.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    load().catch((error) => toast.error(error.message));
+    load().catch((error) => {setLoadError(error.message);toast.error(error.message);});
   }, [load]);
   const conversations = useMemo(
     () =>
@@ -155,6 +157,7 @@ export default function MessagesClient({
       setBusy(false);
     }
   };
+  if (!data) return loadError ? <WorkspaceState title="Messages unavailable" description={loadError}/> : <WorkspaceLoading label="Loading messages…"/>;
   return (
     <OrganizerModule className="min-h-screen bg-[#f4f7f5]">
       <Toaster richColors />
