@@ -1,4 +1,5 @@
 "use client";
+import { OrganizerModule, StandaloneModuleHeader } from "@/components/organizer-module";
 
 import type { ReactNode } from "react";
 
@@ -191,8 +192,8 @@ export function MarketplaceLayout({
   description?: string;
 }) {
   return (
-    <div className="min-h-screen bg-[#f5f8f6] text-[#173e32]">
-      <header className="border-b bg-white">
+    <OrganizerModule className="min-h-screen bg-[#f5f8f6] text-[#173e32]" standaloneTag="div">
+      <StandaloneModuleHeader className="border-b bg-white">
         <nav className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-5">
           <a
             href="/"
@@ -208,8 +209,8 @@ export function MarketplaceLayout({
             <a href="/account">Account</a>
           </div>
         </nav>
-      </header>
-      <main className="mx-auto max-w-7xl px-5 py-10">
+      </StandaloneModuleHeader>
+      <OrganizerModule className="mx-auto max-w-7xl px-5 py-10">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           {title}
         </h1>
@@ -219,8 +220,8 @@ export function MarketplaceLayout({
           </p>
         )}
         <div className="mt-8">{children}</div>
-      </main>
-    </div>
+      </OrganizerModule>
+    </OrganizerModule>
   );
 }
 export type CommandResult = {

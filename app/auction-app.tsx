@@ -2,6 +2,8 @@
 import ItemPhotoInput from "@/components/item-photo-input";
 import CatalogueImport from "@/components/catalogue-import";
 import { catalogueWarnings } from "@/lib/catalogue";
+import { OrganizerAuctionFrame, OrganizerAuctionInset } from "@/components/organizer-auction-frame";
+import { OrganizerModuleBody, StandaloneModuleHeader } from "@/components/organizer-module";
 import ModuleAssistant from "@/components/module-assistant";
 import { useEffect, useState, useCallback, useRef } from "react";
 import {
@@ -55,7 +57,6 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarTrigger,
-  SidebarInset,
 } from "@/components/ui/sidebar";
 import {
   Table,
@@ -401,10 +402,11 @@ export default function AuctionApp({
     link.click();
     URL.revokeObjectURL(u);
   }
+  const organizerView = data.owner && !bidderMode && ["Overview", "Manage items", "Nonprofit page", "Settings"].includes(view);
   return (
-    <SidebarProvider>
+    <OrganizerAuctionFrame enabled={organizerView} auctionId={data.id || id} auctionName={a.name} organizationId={data.nonprofit?.id || ""} organizationName={data.nonprofit?.name || a.organization} nonprofitSlug={data.nonprofit?.slug} activeItem={view === "Manage items" ? "Items" : view === "Settings" ? "Event details" : view === "Nonprofit page" ? "Settings" : "Overview"}><SidebarProvider className={organizerView ? "min-h-0" : undefined}>
       <Toaster richColors />
-      <Sidebar className="border-r border-[#e5e9e8]">
+      {!organizerView && <Sidebar className="border-r border-[#e5e9e8]">
         <SidebarHeader className="px-6 pt-8 pb-7">
           <a
             href="/"
@@ -553,9 +555,9 @@ export default function AuctionApp({
             <ChevronRight size={15} />
           </button>
         </SidebarFooter>
-      </Sidebar>
-      <SidebarInset className="bg-[#f8faf9] min-w-0">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b bg-white/95 px-4 backdrop-blur lg:h-[76px] lg:px-9">
+      </Sidebar>}
+      <OrganizerAuctionInset>
+        <StandaloneModuleHeader className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b bg-white/95 px-4 backdrop-blur lg:h-[76px] lg:px-9">
           <div className="flex min-w-0 items-center gap-2">
             <SidebarTrigger className="md:hidden" />
             <span className="hidden text-sm text-muted-foreground sm:inline">
@@ -594,9 +596,9 @@ export default function AuctionApp({
               <span className="hidden min-[380px]:inline">Donate</span>
             </Button>
           </div>
-        </header>
-        <main className="mx-auto w-full max-w-[1550px] px-4 py-5 pb-28 sm:p-5 sm:pb-28 lg:p-9 lg:pb-10">
-          {data.owner&&data.id&&<div className="mb-5 flex justify-end"><ModuleAssistant selection={{module:view==="Manage items"?"items":view==="Nonprofit page"?"branding":"event_setup",auctionId:data.id}}/></div>}
+        </StandaloneModuleHeader>
+        <OrganizerModuleBody standaloneTag="main" className="mx-auto w-full max-w-[1550px] px-4 py-5 pb-28 sm:p-5 sm:pb-28 lg:p-9 lg:pb-10">
+          {data.owner&&data.id&&<StandaloneModuleHeader className="mb-5 flex justify-end"><ModuleAssistant selection={{module:view==="Manage items"?"items":view==="Nonprofit page"?"branding":"event_setup",auctionId:data.id}}/></StandaloneModuleHeader>}
           <div className="mb-5 flex items-start gap-2 text-sm leading-relaxed text-muted-foreground">
             <ShieldCheck className="mt-0.5 shrink-0" size={17} /> Private
             preview · Test activity only. No money is collected.
@@ -1307,8 +1309,8 @@ export default function AuctionApp({
               About this test auction & photo credits
             </button>
           </footer>
-        </main>
-        <nav
+        </OrganizerModuleBody>
+        {!organizerView && <nav
           aria-label="Auction navigation"
           className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t bg-white/95 px-2 pb-[max(.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_30px_rgba(23,76,59,.08)] backdrop-blur md:hidden"
         >
@@ -1340,8 +1342,8 @@ export default function AuctionApp({
             <Gift size={20} />
             <span>Donate</span>
           </button>
-        </nav>
-      </SidebarInset>
+        </nav>}
+      </OrganizerAuctionInset>
       <Dialog
         open={!!current}
         onOpenChange={(open) => {
@@ -1797,7 +1799,7 @@ export default function AuctionApp({
           )}
         </DialogContent>
       </Dialog>
-    </SidebarProvider>
+    </SidebarProvider></OrganizerAuctionFrame>
   );
 }
 function Stat({

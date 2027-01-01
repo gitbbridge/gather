@@ -1,5 +1,7 @@
 import { requireAppUser } from "@/lib/auth";
 import MessagesClient from "./messages-client";
+import { organizerContext } from "@/lib/organizer-context";
+import { OrganizerRouteShell } from "@/components/organizer-route-shell";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -18,5 +20,7 @@ export default async function MessagesPage({
     ),
   ).toString();
   await requireAppUser(`/messages${query ? `?${query}` : ""}`);
-  return <MessagesClient params={params} />;
+  const context=params.auction||params.organization?await organizerContext(params):null;
+  const scoped=context?{...params,organization:context.organizationId,auction:context.auctionId}:params;
+  return <OrganizerRouteShell context={context} activeItem="Messages" optional><MessagesClient params={scoped}/></OrganizerRouteShell>;
 }

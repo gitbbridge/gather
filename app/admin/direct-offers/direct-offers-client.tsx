@@ -1,4 +1,5 @@
 "use client";
+import { OrganizerModule, StandaloneModuleHeader, OrganizerModuleBody } from "@/components/organizer-module";
 import ModuleAssistant from "@/components/module-assistant";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -213,10 +214,10 @@ export default function DirectOffersClient({
     );
   if (!data) return <Empty text="Loading Give Holidays offers…" loading />;
   return (
-    <main className="min-h-screen bg-[#f5f8f6]">
-      <Toaster richColors /><div className="flex justify-end bg-white p-4"><ModuleAssistant selection={{module:"direct_offers",organizationId}}/></div>
-      <header className="border-b bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
+    <OrganizerModule className="min-h-screen bg-[#f5f8f6]">
+      <Toaster richColors /><StandaloneModuleHeader className="flex justify-end bg-white p-4"><ModuleAssistant selection={{module:"direct_offers",organizationId}}/></StandaloneModuleHeader>
+      <StandaloneModuleHeader className="border-b bg-white">
+        <OrganizerModuleBody className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
           <a
             href="/admin"
             className="flex items-center gap-2 text-sm text-muted-foreground"
@@ -227,9 +228,9 @@ export default function DirectOffersClient({
           <Link href="/" className="text-2xl font-semibold text-[#175b47]">
             gather<span className="text-[#78a68b]">.</span>
           </Link>
-        </div>
-      </header>
-      <div className="mx-auto max-w-7xl px-5 py-8">
+        </OrganizerModuleBody>
+      </StandaloneModuleHeader>
+      <OrganizerModuleBody className="mx-auto max-w-7xl px-5 py-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow text-muted-foreground">GIVE HOLIDAYS</p>
@@ -700,8 +701,8 @@ export default function DirectOffersClient({
             )}
           </section>
         )}
-      </div>
-    </main>
+      </OrganizerModuleBody>
+    </OrganizerModule>
   );
 }
 function Rows({ values }: { values: [string, string][] }) {
@@ -718,11 +719,11 @@ function Rows({ values }: { values: [string, string][] }) {
 }
 function Empty({ text, loading }: { text: string; loading?: boolean }) {
   return (
-    <main className="grid min-h-screen place-items-center bg-[#f5f8f6]">
+    <OrganizerModule className="grid min-h-screen place-items-center bg-[#f5f8f6]">
       <div className="rounded-xl border bg-white p-8 text-muted-foreground">
         {loading && <LoaderCircle className="mb-3 animate-spin" />}
         {text}
       </div>
-    </main>
+    </OrganizerModule>
   );
 }

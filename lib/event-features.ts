@@ -27,7 +27,7 @@ export const eventFeatures: { id: EventFeatureId; label: string; nav: string; gr
 ];
 export function featureHref(id: EventFeatureId, auctionId: string, organizationId: string) {
   const a = encodeURIComponent(auctionId), o = encodeURIComponent(organizationId), query = `organization=${o}&auction=${a}`;
-  return { run_sheet: `/admin/event-day?${query}`, tickets: `/admin/tickets?${query}`, check_in: `/admin/check-in?${query}`, marketplace: `/marketplace?organization=${o}`, sponsors: `/admin/sponsors?${query}`, live: `/admin/live?auction=${a}`, crm: `/admin/crm?${query}`, email_marketing: `/admin/email-marketing?${query}`, messages: `/messages?${query}`, direct_offers: `/admin/direct-offers?organization=${o}`, reports: `/admin/financial-report?${query}`, fulfillment: `/admin/fulfillment?${query}`, closeout: `/closeout?auction=${a}` }[id];
+  return { run_sheet: `/admin/event-day?${query}`, tickets: `/admin/tickets?${query}`, check_in: `/admin/check-in?${query}`, marketplace: `/marketplace?${query}`, sponsors: `/admin/sponsors?${query}`, live: `/admin/live?auction=${a}`, crm: `/admin/crm?${query}`, email_marketing: `/admin/email-marketing?${query}`, messages: `/messages?${query}`, direct_offers: `/admin/direct-offers?${query}`, reports: `/admin/financial-report?${query}`, fulfillment: `/admin/fulfillment?${query}`, closeout: `/closeout?auction=${a}` }[id];
 }
 export function featureConfiguration(auctionId: string, event: FeatureEvent, usage: FeatureUsage | null, now = Date.now()): FeatureConfiguration {
   const recommended: EventFeatureId[] = ["run_sheet"];

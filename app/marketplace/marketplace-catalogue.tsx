@@ -1,7 +1,8 @@
 "use client";
 import ModuleAssistant from "@/components/module-assistant";
+import { OrganizerLayoutContext, StandaloneModuleHeader } from "@/components/organizer-module";
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import {
   MarketplaceLayout,
   Fields,
@@ -62,18 +63,21 @@ export default function MarketplaceCatalogue({
   signedIn,
   partnerSlug,
   directory = false,
+  initialOrganizationId="",
 }: {
   signedIn: boolean;
   partnerSlug?: string;
   directory?: boolean;
+  initialOrganizationId?:string;
 }) {
+  const organizerLayout=useContext(OrganizerLayoutContext);
   const [catalogue, setCatalogue] = useState<PublicCatalogue>({
     partners: [],
     products: [],
     collections: [],
   });
   const [workspace, setWorkspace] = useState<PortalData | null>(null);
-  const [nonprofitId, setNonprofitId] = useState("");
+  const [nonprofitId, setNonprofitId] = useState(initialOrganizationId);
   const [tab, setTab] = useState("Catalogue");
   const [collectionId, setCollectionId] = useState("");
   const [error, setError] = useState("");
@@ -218,7 +222,7 @@ export default function MarketplaceCatalogue({
           : "Explore partner collections and Gather-sourced inventory for your next fundraising event."
       }
     >
-      {signedIn&&nonprofitId&&<div className="mb-5 flex justify-end"><ModuleAssistant selection={{module:"marketplace",organizationId:nonprofitId}}/></div>}
+      {signedIn&&nonprofitId&&<StandaloneModuleHeader className="mb-5 flex justify-end"><ModuleAssistant selection={{module:"marketplace",organizationId:nonprofitId}}/></StandaloneModuleHeader>}
       {error && (
         <p role="alert" className="mb-5 rounded-xl bg-red-50 p-4 text-red-900">
           {error}
@@ -293,11 +297,12 @@ export default function MarketplaceCatalogue({
           {signedIn && (
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
               <label className="min-w-64 font-medium">
-                Your nonprofit
+                {workspace?.admin?"Administrator: choose nonprofit":"Your nonprofit"}
                 <select
                   className={inputClass}
                   value={nonprofitId}
                   onChange={(event) => {
+                    if(organizerLayout&&event.target.value&&event.target.value!==initialOrganizationId){window.location.assign(`/marketplace?organization=${encodeURIComponent(event.target.value)}${partnerSlug?`&partner=${encodeURIComponent(partnerSlug)}`:""}`);return;}
                     setNonprofitId(event.target.value);
                     setProduct(null);
                     setOffer(null);

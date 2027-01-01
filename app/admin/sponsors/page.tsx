@@ -1,15 +1,13 @@
 import { requireAppUser } from "@/lib/auth";
+import { organizerContext } from "@/lib/organizer-context";
+import { OrganizerRouteShell } from "@/components/organizer-route-shell";
 import SponsorsClient from "./sponsors-client";
-
-export const dynamic = "force-dynamic";
-export const metadata = { title: "Event sponsors | Gather" };
-
-export default async function SponsorsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ organization?: string; auction?: string }>;
-}) {
-  const params = await searchParams;
-  await requireAppUser(`/admin/sponsors?organization=${params.organization || ""}&auction=${params.auction || ""}`);
-  return <SponsorsClient organizationId={params.organization || ""} auctionId={params.auction || ""} />;
+export const dynamic="force-dynamic";
+export const metadata={title:"Event Sponsors | Gather"};
+export default async function Page({searchParams}:{searchParams:Promise<{auction?:string;organization?:string;email?:string;verified?:string}>}){
+ const params=await searchParams;
+ const query=new URLSearchParams(Object.entries(params).filter((entry):entry is [string,string]=>typeof entry[1]==="string"));
+ await requireAppUser("/admin/sponsors"+"?"+query);
+ const context=await organizerContext(params);
+ return <OrganizerRouteShell context={context} activeItem="Sponsors"><SponsorsClient organizationId={context?.organizationId || params.organization || ""} auctionId={context?.auctionId || params.auction || ""}/></OrganizerRouteShell>;
 }

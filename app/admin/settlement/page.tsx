@@ -1,10 +1,13 @@
-import { requireAppUser } from '@/lib/auth';
-import SettlementClient from './settlement-client';
-
-export const dynamic = 'force-dynamic';
-
-export default async function SettlementPage({ searchParams }: { searchParams: Promise<{ auction?: string }> }) {
-  const params = await searchParams;
-  await requireAppUser(`/admin/settlement${params.auction ? `?auction=${encodeURIComponent(params.auction)}` : ''}`);
-  return <SettlementClient auctionId={params.auction || ''} />;
+import { requireAppUser } from "@/lib/auth";
+import { organizerContext } from "@/lib/organizer-context";
+import { OrganizerRouteShell } from "@/components/organizer-route-shell";
+import SettlementClient from "./settlement-client";
+export const dynamic="force-dynamic";
+export const metadata={title:"Event Settlement | Gather"};
+export default async function Page({searchParams}:{searchParams:Promise<{auction?:string;organization?:string;email?:string;verified?:string}>}){
+ const params=await searchParams;
+ const query=new URLSearchParams(Object.entries(params).filter((entry):entry is [string,string]=>typeof entry[1]==="string"));
+ await requireAppUser("/admin/settlement"+"?"+query);
+ const context=await organizerContext(params);
+ return <OrganizerRouteShell context={context} activeItem="Payments"><SettlementClient auctionId={context?.auctionId || params.auction || ""}/></OrganizerRouteShell>;
 }

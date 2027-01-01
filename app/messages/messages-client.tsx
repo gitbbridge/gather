@@ -1,4 +1,5 @@
 "use client";
+import { OrganizerModule, StandaloneModuleHeader, OrganizerModuleBody } from "@/components/organizer-module";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Flag, Inbox, LoaderCircle, Mail, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -155,11 +156,11 @@ export default function MessagesClient({
     }
   };
   return (
-    <main className="min-h-screen bg-[#f4f7f5]">
+    <OrganizerModule className="min-h-screen bg-[#f4f7f5]">
       <Toaster richColors />
-      <div className="flex justify-end bg-white p-4"><ModuleAssistant selection={organization?{module:"messages",organizationId:organization,...(params.auction?{auctionId:params.auction}:{})}:{module:"help"}}/></div>
-      <header className="border-b bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
+      <StandaloneModuleHeader className="flex justify-end bg-white p-4"><ModuleAssistant selection={organization?{module:"messages",organizationId:organization,...(params.auction?{auctionId:params.auction}:{})}:{module:"help"}}/></StandaloneModuleHeader>
+      <StandaloneModuleHeader className="border-b bg-white">
+        <OrganizerModuleBody className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
           <a
             href={organization ? `/admin?auction=${params.auction || ""}` : "/"}
             className="flex items-center gap-2 text-sm text-muted-foreground"
@@ -170,9 +171,9 @@ export default function MessagesClient({
           <Link href="/" className="text-2xl font-semibold text-[#175b47]">
             gather<span className="text-[#78a68b]">.</span>
           </Link>
-        </div>
-      </header>
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+        </OrganizerModuleBody>
+      </StandaloneModuleHeader>
+      <OrganizerModuleBody className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow text-muted-foreground">
@@ -472,7 +473,7 @@ export default function MessagesClient({
             )}
           </section>
         </div>
-      </div>
-    </main>
+      </OrganizerModuleBody>
+    </OrganizerModule>
   );
 }

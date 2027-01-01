@@ -19,7 +19,7 @@ export function organizerLinks(auctionId: string, organizationId: string) {
     items: `/?view=Manage%20items&auction=${auction}`,
     settings: `/?view=Settings&auction=${auction}`,
     organization: `/?view=Nonprofit%20page&auction=${auction}`,
-    homepage: `/homepage?nonprofit=${organization}`,
+    homepage: `/homepage?nonprofit=${organization}&auction=${auction}`,
     tickets: `/admin/tickets?organization=${organization}&auction=${auction}`,
     messages: `/messages?organization=${organization}&auction=${auction}`,
     live: `/admin/live?auction=${auction}`,
