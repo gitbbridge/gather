@@ -1,4 +1,5 @@
 "use client";
+import { OrganizerModule, StandaloneModuleHeader, OrganizerModuleBody } from "@/components/organizer-module";
 
 import ModuleAssistant from "@/components/module-assistant";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -246,10 +247,10 @@ export default function TicketsClient({
   if (!data || !design)
     return <Empty text="Loading ticket workspace…" loading />;
   return (
-    <main className="min-h-screen bg-[#f5f8f6]">
-      <Toaster richColors /><div className="flex justify-end bg-white p-4"><ModuleAssistant selection={{module:"tickets",organizationId,auctionId}}/></div>
-      <header className="border-b bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
+    <OrganizerModule className="min-h-screen bg-[#f5f8f6]">
+      <Toaster richColors /><StandaloneModuleHeader className="flex justify-end bg-white p-4"><ModuleAssistant selection={{module:"tickets",organizationId,auctionId}}/></StandaloneModuleHeader>
+      <StandaloneModuleHeader className="border-b bg-white">
+        <OrganizerModuleBody className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
           <Link
             href={`/admin?auction=${auctionId}`}
             className="flex items-center gap-2 text-sm text-muted-foreground"
@@ -260,9 +261,9 @@ export default function TicketsClient({
           <span className="text-2xl font-semibold text-[#175b47]">
             gather<span className="text-[#78a68b]">.</span>
           </span>
-        </div>
-      </header>
-      <div className="mx-auto max-w-7xl px-5 py-8">
+        </OrganizerModuleBody>
+      </StandaloneModuleHeader>
+      <OrganizerModuleBody className="mx-auto max-w-7xl px-5 py-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow text-muted-foreground">
@@ -565,8 +566,8 @@ export default function TicketsClient({
             )}
           </section>
         )}
-      </div>
-    </main>
+      </OrganizerModuleBody>
+    </OrganizerModule>
   );
 }
 
@@ -848,13 +849,13 @@ function EmptyCard({ title, text }: { title: string; text: string }) {
 }
 function Empty({ text, loading }: { text: string; loading?: boolean }) {
   return (
-    <main className="grid min-h-screen place-items-center bg-[#f5f8f6]">
+    <OrganizerModule className="grid min-h-screen place-items-center bg-[#f5f8f6]">
       <div className="text-center">
         {loading && (
           <LoaderCircle className="mx-auto mb-3 animate-spin text-[#175b47]" />
         )}
         <p className="text-muted-foreground">{text}</p>
       </div>
-    </main>
+    </OrganizerModule>
   );
 }

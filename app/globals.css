@@ -1,4 +1,7 @@
 @import "tailwindcss";
+
+/* Organizer pages share the dashboard's left edge and available content width. */
+.organizer-content > .mx-auto { width:100%; max-width:none; margin-inline:0; }
 @import "tw-animate-css";
 @import "../vendor/shadcn-tailwind-4.13.0.css";
 

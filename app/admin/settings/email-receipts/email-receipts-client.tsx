@@ -1,4 +1,5 @@
 "use client";
+import { OrganizerModule, StandaloneModuleHeader, OrganizerModuleBody } from "@/components/organizer-module";
 import ModuleAssistant from "@/components/module-assistant";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -201,10 +202,10 @@ export default function EmailReceiptsClient({
   if (!data) return <Empty text="Loading email settings…" loading />;
   const color = data.organization.accent_color || "#175b47";
   return (
-    <main className="min-h-screen bg-[#f4f7f5]">
-      <Toaster richColors /><div className="flex justify-end bg-white p-4"><ModuleAssistant selection={{module:"messages",organizationId,...(auctionId!=="organization"?{auctionId}:{})}}/></div>
-      <header className="border-b bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
+    <OrganizerModule className="min-h-screen bg-[#f4f7f5]">
+      <Toaster richColors /><StandaloneModuleHeader className="flex justify-end bg-white p-4"><ModuleAssistant selection={{module:"messages",organizationId,...(auctionId!=="organization"?{auctionId}:{})}}/></StandaloneModuleHeader>
+      <StandaloneModuleHeader className="border-b bg-white">
+        <OrganizerModuleBody className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
           <a
             href="/admin"
             className="flex items-center gap-2 text-sm text-muted-foreground"
@@ -215,9 +216,9 @@ export default function EmailReceiptsClient({
           <span className="text-2xl font-semibold text-[#175b47]">
             gather<span className="text-[#78a68b]">.</span>
           </span>
-        </div>
-      </header>
-      <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6">
+        </OrganizerModuleBody>
+      </StandaloneModuleHeader>
+      <OrganizerModuleBody className="mx-auto max-w-7xl px-4 py-7 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow text-muted-foreground">
@@ -478,8 +479,8 @@ export default function EmailReceiptsClient({
             </p>
           </aside>
         </div>
-      </div>
-    </main>
+      </OrganizerModuleBody>
+    </OrganizerModule>
   );
 }
 function Row({
@@ -512,7 +513,7 @@ function Empty({
   onAction?: () => void;
 }) {
   return (
-    <main className="grid min-h-screen place-items-center bg-[#f4f7f5] p-6">
+    <OrganizerModule className="grid min-h-screen place-items-center bg-[#f4f7f5] p-6">
       <div className="rounded-2xl border bg-white p-8 text-center text-muted-foreground">
         {loading && <LoaderCircle className="mx-auto mb-3 animate-spin" />}
         <p>{text}</p>
@@ -522,6 +523,6 @@ function Empty({
           </Button>
         )}
       </div>
-    </main>
+    </OrganizerModule>
   );
 }

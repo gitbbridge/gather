@@ -23,6 +23,14 @@ These instructions apply to all work in this repository and must be followed for
 - Never redesign or modify either approved page unless the user explicitly requests changes to that page.
 - Preserve all existing approved designs and application functionality.
 
+## Organizer layout contract
+
+- Authenticated nonprofit organizer screens use `OrganizerShell` or `OrganizerRouteShell`, with the dashboard as the layout reference.
+- Align page content with the shell's left padding and use the available main-column width. Do not add another centered, padded, maximum-width page container inside the shell; retain narrower widths for readable text where useful.
+- Modules shared with public or bidder routes use the organizer module wrappers so their standalone layouts remain intact. Public marketing, bidder pages, vendor workspaces, and full-screen stage displays retain their appropriate layouts.
+- Carry the selected auction and nonprofit through navigation. Nonprofit profile settings live at `/admin/settings`; event settings remain distinct.
+- Review changed organizer screens at desktop and mobile sizes, including navigation, loading states, and page-specific actions.
+
 ## Change discipline
 
 - Before editing, confirm the working directory, inspect the current Git branch and HEAD, and run `git status`.
