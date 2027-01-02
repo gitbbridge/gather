@@ -64,6 +64,7 @@ test('default workspace only searches the signed-in users own events and nonprof
   state.rows.push(null, { id: 'org' }, null);
   assert.equal((await context()).organizationId, 'org');
   assert.match(state.queries[0].query, /WHERE owner=\?/);
+  assert.match(state.queries[0].query, /ORDER BY rowid DESC/);
   assert.match(state.queries[1].query, /WHERE owner=\?/);
   assert.deepEqual(state.queries.slice(0, 2).map(q => q.args), [['owner'], ['owner']]);
 });

@@ -11,5 +11,5 @@ export default async function AdminPage({searchParams}:{searchParams:Promise<{au
   const user = await requireAppUser("/admin");
   const destination = await postAuthDestination(user, "/admin");
   if (destination !== "/admin") redirect(destination);
-  return <OrganizerPageFrame params={await searchParams} activeItem="Overview"><AdminClient /><Toaster richColors /></OrganizerPageFrame>;
+  return <><OrganizerPageFrame params={await searchParams} activeItem="Overview"><AdminClient /></OrganizerPageFrame><Toaster richColors /></>;
 }

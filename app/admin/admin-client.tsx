@@ -57,9 +57,9 @@ type AdminData = {
   };
 };
 
-export default function AdminClient() {
+export default function AdminClient({initialAuctionId=""}:{initialAuctionId?:string}={}) {
   const router = useRouter();
-  const selectedAuctionId = useSearchParams().get("auction");
+  const selectedAuctionId = useSearchParams().get("auction") || initialAuctionId;
   const [data, setData] = useState<AdminData | null>(null);
   const [payment, setPayment] = useState<PaymentConnection | null>(null);
   const [connecting, setConnecting] = useState(false);
