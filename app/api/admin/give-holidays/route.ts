@@ -50,9 +50,12 @@ const packageInput = z.object({
   directOfferEligible: z.boolean().default(false),
   directOfferAuthorizedQuantity: z.number().int().min(0).max(10000).default(0),
   terms: z.object({
+    namedHotels: z.string().trim().max(5000).optional(),
+    bookingTerms: z.string().trim().max(5000).optional(),
+    demo: z.boolean().optional(),
     nights: z.string().trim().max(80).optional(),
     guests: z.string().trim().max(80).optional(),
-    validity: z.string().trim().max(200).optional(),
+    validity: z.string().trim().max(5000).optional(),
     blackoutDates: z.string().trim().max(500).optional(),
     inclusions: z.string().trim().max(2000).optional(),
     restrictions: z.string().trim().max(2000).optional(),

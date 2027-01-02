@@ -50,6 +50,7 @@ export default async function GiveHolidaysAdminPage() {
   return (
     <>
       <div className="fixed right-5 top-5 z-50 flex gap-2">
+        <a href="/give-holidays" className="rounded-lg border bg-white px-4 py-2 text-sm font-semibold text-[#175b47] shadow-sm">Preview collection</a>
         <a
           href="/admin/give-holidays/fulfillments"
           className="rounded-lg border bg-white px-4 py-2 text-sm font-semibold text-[#175b47] shadow-sm"
