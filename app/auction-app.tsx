@@ -1,4 +1,5 @@
 "use client";
+import { TravelPackageLayout } from "@/components/travel-package-layout";
 import ItemPhotoInput from "@/components/item-photo-input";
 import { WorkspaceLoading, WorkspaceState } from "@/components/workspace-loading";
 import CatalogueImport from "@/components/catalogue-import";
@@ -369,6 +370,125 @@ export default function AuctionApp({
   const current = selected
     ? a.items.find((i) => i.id === selected.id) || selected
     : null;
+  const itemActions = current ? <>
+              {previewingItem && (
+                <div className="my-4 rounded-lg border border-[#b9d2c7] bg-[#eef6f2] p-4 text-sm text-[#175b47]">
+                  <p className="font-semibold">Organizer preview</p>
+                  <p>
+                    This is how the item details will appear to bidders. Bidding and purchase actions are disabled here.
+                  </p>
+                </div>
+              )}
+              <div className="grid grid-cols-3 gap-3 my-5 border-y py-4">
+                <div>
+                  <p className="text-xs text-muted-foreground">Current bid</p>
+                  <p className="font-semibold text-xl">
+                    {money(current.price)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">
+                    Estimated value
+                  </p>
+                  <p className="font-semibold text-xl">
+                    {money(current.value)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Time left</p>
+                  <p className="font-medium">{countdown(current.ends)}</p>
+                </div>
+              </div>
+              {current.myMax > 0 && (
+                <p className="p-3 rounded-lg bg-[#eaf1ed] mb-4 text-sm">
+                  {current.leading ? "You’re leading." : "You’ve been outbid."}{" "}
+                  Your private maximum: {money(current.myMax)}.
+                </p>
+              )}
+              {!previewingItem && <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (
+                    await act("bid", {
+                      item: current.id,
+                      amount: Math.round(Number(amount) * 100),
+                    })
+                  ) {
+                    toast.success("Test bid recorded");
+                    setSelected(null);
+                  }
+                }}
+              >
+                <Field label="Your maximum bid (USD)">
+                  <Input
+                    type="number"
+                    min={
+                      (current.leading
+                        ? current.myMax + current.increment
+                        : current.bidCount
+                          ? current.price + current.increment
+                          : current.start) / 100
+                    }
+                    step="1"
+                    required
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                  />
+                </Field>
+                <p className="text-xs text-muted-foreground mt-2 mb-4">
+                  We bid only as much as needed, up to your maximum. Earlier
+                  bids win ties. {a.bidExtensionMinutes > 0
+                    ? `Bids in the final ${a.bidExtensionMinutes} minute${a.bidExtensionMinutes === 1 ? "" : "s"} extend the item by the same amount.`
+                    : "This auction does not use last-minute bid extensions."}
+                </p>
+                <Button
+                  className="w-full h-11"
+                  disabled={
+                    busy || current.sold || now < a.starts || now >= current.ends || a.paused
+                  }
+                >
+                  {busy
+                    ? "Saving…"
+                    : now < a.starts
+                      ? "Auction has not opened"
+                    : current.sold
+                      ? "Item reserved"
+                      : !data.user || (!data.owner && !data.registered)
+                        ? "Sign up to bid"
+                        : "Place test bid"}
+                </Button>
+              </form>}
+              {!previewingItem && current.buyNow > 0 && !current.sold && (
+                <Button
+                  variant="outline"
+                  className="w-full mt-3"
+                  disabled={busy || now < a.starts || now >= current.ends || a.paused}
+                  onClick={async () => {
+                    if (await act("buy", { item: current.id })) {
+                      toast.success(
+                        "Test reservation recorded. No charge was made.",
+                      );
+                      setSelected(null);
+                    }
+                  }}
+                >
+                  Test buy now · {money(current.buyNow)}
+                </Button>
+              )}
+              {!previewingItem && <a
+                href={`/messages?auction=${encodeURIComponent(data.id || "")}&item=${encodeURIComponent(current.id)}&subject=${encodeURIComponent(current.title)}`}
+                className="mt-4 block min-h-11 content-center rounded-md border text-center text-sm font-semibold text-[#175b47] hover:bg-[#f4f7f5]"
+              >
+                Ask the organizer a question
+              </a>}
+              <p className="text-xs text-muted-foreground mt-4 text-center">
+                {previewingItem
+                  ? current.isPublished === false
+                    ? "Draft item · not visible to bidders"
+                    : "Published item"
+                  : "Test activity only. No payment or purchase obligation."}
+              </p>
+  </> : null;
   function exportReport() {
     const rows = [
       ["Item", "Category", "Current bid USD", "Bidders", "Status"],
@@ -1356,8 +1476,8 @@ export default function AuctionApp({
           }
         }}
       >
-        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-auto p-0 gap-0">
-          <DialogHeader className="p-6 pb-3">
+        <DialogContent className={current?.source === "give-holidays" ? "sm:max-w-[1240px] max-h-[92dvh] overflow-y-auto p-0 sm:p-0 gap-0" : "sm:max-w-2xl max-h-[90vh] overflow-auto p-0 gap-0"}>
+          <DialogHeader className={current?.source === "give-holidays" ? "sr-only" : "p-6 pb-3"}>
             <p className="eyebrow text-[#648371]">
               {current?.category} · Item #{current?.id.slice(0, 8)}
             </p>
@@ -1369,7 +1489,7 @@ export default function AuctionApp({
               </p>
             )}
           </DialogHeader>
-          {current && (
+          {current?.source === "give-holidays" ? <TravelPackageLayout details={{...current.travelTerms,title:current.title,description:current.description,image:current.image,galleryUrls:current.galleryUrls}} actionPanel={<>{!!sponsorData?.itemSponsors[current.id]?.length && <p className="mb-3 text-sm font-semibold">Sponsored by {sponsorData.itemSponsors[current.id].map(sponsor => sponsor.name).join(", ")}</p>}{itemActions}</>}/> : current && (
             <div className="p-6 pt-2">
               {current.image && (
                 <img
@@ -1379,123 +1499,7 @@ export default function AuctionApp({
                 />
               )}
               <p className="text-muted-foreground">{current.description}</p>
-              {previewingItem && (
-                <div className="my-4 rounded-lg border border-[#b9d2c7] bg-[#eef6f2] p-4 text-sm text-[#175b47]">
-                  <p className="font-semibold">Organizer preview</p>
-                  <p>
-                    This is how the item details will appear to bidders. Bidding and purchase actions are disabled here.
-                  </p>
-                </div>
-              )}
-              <div className="grid grid-cols-3 gap-3 my-5 border-y py-4">
-                <div>
-                  <p className="text-xs text-muted-foreground">Current bid</p>
-                  <p className="font-semibold text-xl">
-                    {money(current.price)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">
-                    Estimated value
-                  </p>
-                  <p className="font-semibold text-xl">
-                    {money(current.value)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Time left</p>
-                  <p className="font-medium">{countdown(current.ends)}</p>
-                </div>
-              </div>
-              {current.myMax > 0 && (
-                <p className="p-3 rounded-lg bg-[#eaf1ed] mb-4 text-sm">
-                  {current.leading ? "You’re leading." : "You’ve been outbid."}{" "}
-                  Your private maximum: {money(current.myMax)}.
-                </p>
-              )}
-              {!previewingItem && <form
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  if (
-                    await act("bid", {
-                      item: current.id,
-                      amount: Math.round(Number(amount) * 100),
-                    })
-                  ) {
-                    toast.success("Test bid recorded");
-                    setSelected(null);
-                  }
-                }}
-              >
-                <Field label="Your maximum bid (USD)">
-                  <Input
-                    type="number"
-                    min={
-                      (current.leading
-                        ? current.myMax + current.increment
-                        : current.bidCount
-                          ? current.price + current.increment
-                          : current.start) / 100
-                    }
-                    step="1"
-                    required
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
-                  />
-                </Field>
-                <p className="text-xs text-muted-foreground mt-2 mb-4">
-                  We bid only as much as needed, up to your maximum. Earlier
-                  bids win ties. {a.bidExtensionMinutes > 0
-                    ? `Bids in the final ${a.bidExtensionMinutes} minute${a.bidExtensionMinutes === 1 ? "" : "s"} extend the item by the same amount.`
-                    : "This auction does not use last-minute bid extensions."}
-                </p>
-                <Button
-                  className="w-full h-11"
-                  disabled={
-                    busy || current.sold || now < a.starts || now >= current.ends || a.paused
-                  }
-                >
-                  {busy
-                    ? "Saving…"
-                    : now < a.starts
-                      ? "Auction has not opened"
-                    : current.sold
-                      ? "Item reserved"
-                      : !data.user || (!data.owner && !data.registered)
-                        ? "Sign up to bid"
-                        : "Place test bid"}
-                </Button>
-              </form>}
-              {!previewingItem && current.buyNow > 0 && !current.sold && (
-                <Button
-                  variant="outline"
-                  className="w-full mt-3"
-                  disabled={busy || now < a.starts || now >= current.ends || a.paused}
-                  onClick={async () => {
-                    if (await act("buy", { item: current.id })) {
-                      toast.success(
-                        "Test reservation recorded. No charge was made.",
-                      );
-                      setSelected(null);
-                    }
-                  }}
-                >
-                  Test buy now · {money(current.buyNow)}
-                </Button>
-              )}
-              {!previewingItem && <a
-                href={`/messages?auction=${encodeURIComponent(data.id || "")}&item=${encodeURIComponent(current.id)}&subject=${encodeURIComponent(current.title)}`}
-                className="mt-4 block min-h-11 content-center rounded-md border text-center text-sm font-semibold text-[#175b47] hover:bg-[#f4f7f5]"
-              >
-                Ask the organizer a question
-              </a>}
-              <p className="text-xs text-muted-foreground mt-4 text-center">
-                {previewingItem
-                  ? current.isPublished === false
-                    ? "Draft item · not visible to bidders"
-                    : "Published item"
-                  : "Test activity only. No payment or purchase obligation."}
-              </p>
+              {itemActions}
             </div>
           )}
         </DialogContent>

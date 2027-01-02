@@ -16,6 +16,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 type Terms = {
+  namedHotels?: string;
+  bookingTerms?: string;
+  demo?: boolean;
   nights?: string;
   guests?: string;
   validity?: string;

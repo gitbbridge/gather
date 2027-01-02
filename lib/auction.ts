@@ -1,5 +1,5 @@
 export type Bid = {user:string; max:number; at:number};
-export type TravelTerms = {included:string;notIncluded:string;stayLength:string;occupancy:string;roomType:string;blackoutDates:string;expirationDate:string;bookingLeadTimeDays:number|null;restrictions:string;cancellationTerms:string;refundTerms:string;redemptionInstructions:string;requiredTravelerDetails:string[]};
+export type TravelTerms = {namedHotels?:string;bookingTerms?:string;expirationTerms?:string;included:string;notIncluded:string;stayLength:string;occupancy:string;roomType:string;blackoutDates:string;expirationDate:string;bookingLeadTimeDays:number|null;restrictions:string;cancellationTerms:string;refundTerms:string;redemptionInstructions:string;requiredTravelerDetails:string[]};
 export type Item = {id:string; title:string; category:string; description:string; donor:string; image:string; value:number; start:number; increment:number; buyNow:number; price:number; leader:string; bids:Bid[]; sold:boolean; ends:number; source?:'custom'|'give-holidays'; giveHolidaysPackageCode?:string;travelPackageId?:string;travelTerms?:TravelTerms;galleryUrls?:string[];donorCredit?:string;eventNote?:string;isPublished?:boolean;taxable?:boolean;taxRateBps?:number};
 export type FeePolicy = {
  platformRateBps:0;

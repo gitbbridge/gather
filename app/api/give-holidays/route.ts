@@ -16,6 +16,7 @@ export async function GET(){
       suggestedStartingBidCents:row.suggested_starting_bid_cents,minimumStartingBidCents:row.minimum_sale_floor_cents,
       buyNowPriceCents:row.buy_now_price_cents||0,packagesAvailable:row.packages_available,stayLength:row.stay_length,
       occupancy:row.occupancy,roomType:row.room_type,blackoutDates:row.terms?.blackoutDates||'',restrictions:row.terms?.restrictions||'',
+      namedHotels:row.terms?.namedHotels||'',bookingTerms:row.terms?.bookingTerms||'',expirationTerms:row.terms?.validity||'',
       expirationDate:row.expiration_date||'',bookingLeadTimeDays:row.booking_lead_time_days,
       cancellationTerms:row.cancellation_terms,refundTerms:row.refund_terms,redemptionInstructions:row.redemption_instructions,
     }))});

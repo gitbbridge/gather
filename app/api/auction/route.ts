@@ -801,6 +801,9 @@ export async function POST(req: Request) {
           eventNote: x.eventNote,
           isPublished: !!x.publish,
           travelTerms: {
+            namedHotels: terms.namedHotels || "",
+            bookingTerms: terms.bookingTerms || "",
+            expirationTerms: terms.validity || "",
             included: travel.included || "",
             notIncluded: travel.not_included || "",
             stayLength: travel.stay_length || "",
