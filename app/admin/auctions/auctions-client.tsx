@@ -26,19 +26,19 @@ type AdminData = {
   state: { name: string };
 };
 
-export default function AuctionsClient() {
+export default function AuctionsClient({initialAuctionId=""}:{initialAuctionId?:string}={}) {
   const [data, setData] = useState<AdminData | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get("auction");
+    const id = new URLSearchParams(window.location.search).get("auction") || initialAuctionId;
     fetch(`/api/auction${id ? `?id=${encodeURIComponent(id)}` : ""}`)
       .then(async (response) => {
         if (!response.ok) throw new Error("Unable to load past auctions.");
         setData((await response.json()) as AdminData);
       })
       .catch(() => setError("Past auctions could not be loaded. Please try again."));
-  }, []);
+  }, [initialAuctionId]);
 
   if (error) return <OrganizerModule className="grid min-h-screen place-items-center p-6 text-red-700">{error}</OrganizerModule>;
   if (!data) return <WorkspaceLoading/>;

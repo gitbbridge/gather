@@ -19,7 +19,8 @@ export async function organizerContext({ auction, organization }: { auction?: st
     if (row) return organizerContext({auction:row.id,organization});
     return { auctionId: "", auctionName: "Organization workspace", organizationId: organization, organizationName: access.nonprofit.name, nonprofitSlug: access.nonprofit.slug, nonprofit: access.nonprofit, canEditOrganization: access.nonprofit.owner === user.userId };
   }
-  const row = await database().prepare("SELECT id FROM auctions WHERE owner=? ORDER BY json_extract(state,'$.starts') DESC,id LIMIT 1").bind(user.userId).first<{id:string}>();
+  // Match the auction API's default event so header identity and client data agree.
+  const row = await database().prepare("SELECT id FROM auctions WHERE owner=? ORDER BY rowid DESC LIMIT 1").bind(user.userId).first<{id:string}>();
   if (row) return organizerContext({auction:row.id});
   const nonprofit = await database().prepare("SELECT id FROM nonprofits WHERE owner=? ORDER BY name,id LIMIT 1").bind(user.userId).first<{id:string}>();
   return nonprofit ? organizerContext({organization:nonprofit.id}) : null;
